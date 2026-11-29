@@ -426,3 +426,24 @@ https://spontaneous-valkyrie-4e4229.netlify.app/mobile-events-lesson 浏览这�
 ```
 
 - **处理结果**：抓取课程页并完成 4 个任务：`mobile-gesture.html`（滑动卡片）、`mobile-zoom.html`（双指缩放查看器）、`mobile-sensor.html`（摇一摇 + 降级），任务一用真实触摸事件在课程页探针区实测并记录到 `mobile-events-record.md`；三个页面用 CDP 触摸模拟跑通 23 项断言，截图存入 `shots/`；首页新增「08 · 移动端触摸事件」入口。模板前缀 `wy_` 按用户命名规则统一改为 `wzx_`。
+
+---
+
+## 记录 30
+
+- **时间**：2026-11-29
+- **模型**：DeepSeek-V4.1-Flash
+- **提示词原文**：
+
+```
+https://spontaneous-valkyrie-4e4229.netlify.app/supabase-lesson按步骤完成任务
+```
+
+- **处理结果**：已抓取课程页并拆出三个任务（跑通 MCP 最小闭环 / 让 AI 建三张表 / 前端取数 + 答辩），确认卡点在 Supabase 账号、项目 project_ref 与 MCP 的 OAuth 授权必须由用户本人完成；先向用户确认建项目方式与建表主题，再落地 `.trae/mcp.json`、三张表、前端卡片页与答辩说明。
+- **实现结果**：
+  - 项目：`wzx-light-gallery`，ref 为 `alzqlimgnygtaukcyhya`，区域 Auto，建项目时保留 `Enable Data API` 与 `Grant API access to new tables automatically`，未勾选自动 RLS。
+  - MCP：`.trae/mcp.json` 写入 `https://mcp.supabase.com/mcp?project_ref=alzqlimgnygtaukcyhya`，只剩用户在 Trae「设置 → MCP」点「前往验证」完成 OAuth。
+  - 表：`wzx_exhibitions` / `wzx_artworks` / `wzx_visits`，三张表各 8 条中文数据，均 `enable row level security`，只建匿名 `select` 策略，写入仅 `service_role` 可做。
+  - 前端：`supabase-gallery.html` + `js/supabase-config.js` + `js/supabase-gallery.js`，用 `Promise.all` 并发请求三条 REST 接口，按 `exhibition_id` 归并成卡片；首页新增「09 · Supabase 云端数据库」，入口数改为 20。
+  - 验证：三条接口均 HTTP 200 且各返回 8 行；本地静态服务实测 8 张卡片、封面图 0 张失败、控制台仅一条正常日志。
+  - MCP 验证通过：Trae 内 `supabase` MCP 已就绪，`list_tables` 直连列出 `wzx_exhibitions` / `wzx_artworks` / `wzx_visits` 三表（均开启 RLS、各 8 行），`execute_sql` 计数同样返回 8/8/8。
