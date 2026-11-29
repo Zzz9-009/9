@@ -447,3 +447,4 @@ https://spontaneous-valkyrie-4e4229.netlify.app/supabase-lesson按步骤完成�
   - 前端：`supabase-gallery.html` + `js/supabase-config.js` + `js/supabase-gallery.js`，用 `Promise.all` 并发请求三条 REST 接口，按 `exhibition_id` 归并成卡片；首页新增「09 · Supabase 云端数据库」，入口数改为 20。
   - 验证：三条接口均 HTTP 200 且各返回 8 行；本地静态服务实测 8 张卡片、封面图 0 张失败、控制台仅一条正常日志。
   - MCP 验证通过：Trae 内 `supabase` MCP 已就绪，`list_tables` 直连列出 `wzx_exhibitions` / `wzx_artworks` / `wzx_visits` 三表（均开启 RLS、各 8 行），`execute_sql` 计数同样返回 8/8/8。
+  - 公网部署：代码推送到 `Zzz9-009/9` 的 `master`（提交 `8ba9f70`），GitHub Pages 已在线，页面地址 `https://zzz9-009.github.io/9/supabase-gallery.html`，实测 8 张卡片、状态栏 8/8/8、控制台仅一条正常日志。
