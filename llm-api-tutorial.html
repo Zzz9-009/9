@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<!--
+  作者：王振旭
+  建立时间：2026-12-02
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：零注册免费大模型 API 上手攻略与可复制示例
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="零注册免费大模型 API 教程：Pollinations OpenAI 兼容接口的完整操作步骤、代码与排错">
+    <title>零注册免费大模型 API 攻略</title>
+    <style>
+        :root {
+            --wzx_ink: #172033;
+            --wzx_muted: #687386;
+            --wzx_paper: #f7f8fb;
+            --wzx_white: #ffffff;
+            --wzx_blue: #3458d3;
+            --wzx_blue-dark: #20398f;
+            --wzx_yellow: #f5c451;
+            --wzx_line: #e5e8ef;
+            --wzx_green: #1f9d6b;
+            --wzx_red: #d64545;
+            --wzx_code: #101827;
+            --wzx_mono: "Consolas", "Courier New", monospace;
+            --wzx_shadow: 0 18px 45px rgba(31, 48, 87, 0.09);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-width: 320px;
+            margin: 0;
+            color: var(--wzx_ink);
+            background: var(--wzx_paper);
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            line-height: 1.65;
+        }
+
+        .wzx_page { width: min(1000px, calc(100% - 40px)); margin: 0 auto; padding: 34px 0 64px; }
+
+        .wzx_topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .wzx_brand { color: var(--wzx_ink); font-weight: 800; letter-spacing: 0.06em; text-decoration: none; }
+        .wzx_brand span { color: var(--wzx_blue); }
+        .wzx_back { color: var(--wzx_muted); font-size: 13px; text-decoration: none; }
+        .wzx_back:hover, .wzx_back:focus-visible { color: var(--wzx_blue); }
+
+        .wzx_head { padding: 56px 0 26px; }
+        .wzx_kicker { margin: 0 0 14px; color: var(--wzx_blue); font-size: 12px; font-weight: 800; letter-spacing: 0.18em; }
+        .wzx_title { margin: 0; font-size: clamp(32px, 5.4vw, 52px); line-height: 1.1; letter-spacing: -0.04em; }
+        .wzx_lead { max-width: 660px; margin: 16px 0 0; color: var(--wzx_muted); font-size: 15px; }
+
+        .wzx_facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 26px 0 0; }
+        .wzx_fact { padding: 18px 20px; border: 1px solid var(--wzx_line); border-radius: 14px; background: var(--wzx_white); }
+        .wzx_fact strong { display: block; color: var(--wzx_blue); font-size: 18px; }
+        .wzx_fact span { color: var(--wzx_muted); font-size: 12px; }
+
+        .wzx_section { margin-top: 44px; }
+        .wzx_section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 12px; border-bottom: 2px solid var(--wzx_ink); }
+        .wzx_section-head h2 { margin: 0; font-size: 23px; letter-spacing: -0.03em; }
+        .wzx_section-head p { margin: 0; color: var(--wzx_muted); font-size: 12px; }
+
+        .wzx_step { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 18px; padding: 22px 0; border-bottom: 1px solid var(--wzx_line); }
+        .wzx_step-num { display: grid; width: 52px; height: 52px; place-items: center; border: 1px solid var(--wzx_line); border-radius: 14px; color: var(--wzx_blue); background: var(--wzx_white); font-family: var(--wzx_mono); font-size: 18px; font-weight: 700; }
+        .wzx_step-body h3 { margin: 2px 0 6px; font-size: 17px; }
+        .wzx_step-body p { margin: 0 0 10px; color: var(--wzx_muted); font-size: 13px; }
+        .wzx_step-body p:last-child { margin-bottom: 0; }
+
+        .wzx_code { position: relative; margin: 10px 0 0; padding: 16px 18px; border-radius: 12px; background: var(--wzx_code); color: #dbe4f5; font-family: var(--wzx_mono); font-size: 12.5px; line-height: 1.7; overflow-x: auto; white-space: pre; }
+        .wzx_code code { font-family: inherit; }
+        .wzx_copy { position: absolute; top: 10px; right: 10px; padding: 4px 10px; border: 1px solid rgba(219, 228, 245, 0.28); border-radius: 6px; color: #dbe4f5; background: rgba(219, 228, 245, 0.08); font: inherit; font-size: 11px; cursor: pointer; }
+        .wzx_copy:hover, .wzx_copy:focus-visible { background: rgba(219, 228, 245, 0.18); }
+
+        .wzx_inline { padding: 2px 6px; border-radius: 4px; background: #eef1f8; color: var(--wzx_blue-dark); font-family: var(--wzx_mono); font-size: 12.5px; }
+
+        .wzx_table-wrap { margin-top: 18px; overflow-x: auto; }
+        .wzx_table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 13px; }
+        .wzx_table th, .wzx_table td { padding: 11px 14px; border-bottom: 1px solid var(--wzx_line); text-align: left; vertical-align: top; }
+        .wzx_table th { color: var(--wzx_muted); background: #eef1f8; font-size: 12px; white-space: nowrap; }
+        .wzx_table td code { font-family: var(--wzx_mono); font-size: 12px; }
+
+        .wzx_pitfalls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+        .wzx_pitfall { padding: 18px; border: 1px solid var(--wzx_line); border-left: 4px solid var(--wzx_yellow); border-radius: 12px; background: var(--wzx_white); }
+        .wzx_pitfall h3 { margin: 0 0 6px; font-size: 15px; }
+        .wzx_pitfall p { margin: 0; color: var(--wzx_muted); font-size: 13px; }
+        .wzx_pitfall b { color: var(--wzx_ink); }
+
+        .wzx_check { margin: 18px 0 0; padding: 0; list-style: none; }
+        .wzx_check li { position: relative; margin: 8px 0; padding-left: 28px; color: var(--wzx_muted); font-size: 13px; }
+        .wzx_check li::before { position: absolute; top: 1px; left: 0; display: grid; width: 18px; height: 18px; place-items: center; border: 1px solid var(--wzx_line); border-radius: 5px; color: var(--wzx_green); font-size: 12px; content: "✓"; }
+
+        .wzx_cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; padding: 20px; border: 1px solid var(--wzx_line); border-radius: 14px; background: var(--wzx_white); }
+        .wzx_cta p { flex: 1 1 260px; margin: 0; color: var(--wzx_muted); font-size: 13px; }
+        .wzx_btn { display: inline-block; min-height: 42px; padding: 0 20px; border-radius: 10px; color: var(--wzx_white); background: var(--wzx_blue); font-size: 14px; font-weight: 700; line-height: 42px; text-decoration: none; }
+        .wzx_btn:hover, .wzx_btn:focus-visible { background: var(--wzx_blue-dark); }
+        .wzx_btn--ghost { color: var(--wzx_blue); border: 1px solid rgba(52, 88, 211, 0.35); background: transparent; line-height: 40px; }
+        .wzx_btn--ghost:hover { background: rgba(52, 88, 211, 0.06); }
+
+        .wzx_foot { margin-top: 46px; padding-top: 16px; border-top: 1px solid var(--wzx_line); color: var(--wzx_muted); font-size: 12px; }
+        .wzx_foot a { color: var(--wzx_blue); }
+
+        @media (max-width: 720px) {
+            .wzx_facts { grid-template-columns: 1fr; }
+            .wzx_pitfalls { grid-template-columns: 1fr; }
+            .wzx_step { grid-template-columns: 1fr; gap: 10px; }
+            .wzx_step-num { width: 44px; height: 44px; font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+<div class="wzx_page">
+    <nav class="wzx_topbar" aria-label="页面导航">
+        <a class="wzx_brand" href="index.html">LLM <span>QUICKSTART</span></a>
+        <a class="wzx_back" href="index.html">返回课堂目录 →</a>
+    </nav>
+
+    <header class="wzx_head">
+        <p class="wzx_kicker">LLM QUICKSTART / 2026</p>
+        <h1 class="wzx_title">零注册免费<br>大模型 API 攻略</h1>
+        <p class="wzx_lead">不用注册账号、不用申请 Key、不用绑卡：五步调用一个现在真实可用的免费大模型接口，并把它接进自己的网页。</p>
+
+        <div class="wzx_facts">
+            <div class="wzx_fact">
+                <strong>0 个 Key</strong>
+                <span>匿名即可调用，适合课堂现场演示</span>
+            </div>
+            <div class="wzx_fact">
+                <strong>POST 直连</strong>
+                <span>OpenAI 兼容格式，浏览器可跨域</span>
+            </div>
+            <div class="wzx_fact">
+                <strong>真实返回</strong>
+                <span>含正文与 token 用量，便于做实测</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="wzx_section" aria-labelledby="wzx_whyTitle">
+        <div class="wzx_section-head">
+            <h2 id="wzx_whyTitle">为什么选这个接口</h2>
+            <p>与其他免费方案的区别</p>
+        </div>
+        <p class="wzx_lead" style="margin-top:14px">多数免费大模型 API 需要先注册账号、创建 Key，有的还要绑定信用卡；课堂演示时，注册这一步就容易卡住一半人。Pollinations 的匿名层不需要注册，直接用 POST 请求就能拿到真实回复。</p>
+        <div class="wzx_pitfalls" style="margin-top:16px">
+            <div class="wzx_pitfall" style="border-left-color:var(--wzx_green)">
+                <h3>它擅长什么</h3>
+                <p>快速验证、课堂 Demo、原型阶段的文本生成；零门槛，复制代码就能跑。</p>
+            </div>
+            <div class="wzx_pitfall">
+                <h3>它不适合什么</h3>
+                <p>高并发生产环境、需要稳定 SLA 的项目。匿名层有配额与波动，正式项目仍建议用带 Key 的服务。</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="wzx_section" aria-labelledby="wzx_stepsTitle">
+        <div class="wzx_section-head">
+            <h2 id="wzx_stepsTitle">五步上手</h2>
+            <p>照着做，大约 3 分钟</p>
+        </div>
+
+        <article class="wzx_step">
+            <div class="wzx_step-num">01</div>
+            <div class="wzx_step-body">
+                <h3>打开服务首页</h3>
+                <p>访问 <a href="https://pollinations.ai" target="_blank" rel="noopener">pollinations.ai</a>，这是提供免费文本接口的站点。不需要登录，先确认页面可以正常打开。</p>
+            </div>
+        </article>
+
+        <article class="wzx_step">
+            <div class="wzx_step-num">02</div>
+            <div class="wzx_step-body">
+                <h3>确认当前可用模型</h3>
+                <p>浏览器直接打开模型列表，确认返回里包含 <span class="wzx_inline">openai-fast</span>。模型名会变，每次做项目前先查一次最稳。</p>
+                <pre class="wzx_code"><code>https://text.pollinations.ai/models</code></pre>
+            </div>
+        </article>
+
+        <article class="wzx_step">
+            <div class="wzx_step-num">03</div>
+            <div class="wzx_step-body">
+                <h3>发第一条请求</h3>
+                <p>关键点：<b>必须用 POST 的 <span class="wzx_inline">/openai</span> 地址</b>。GET 版本目前会返回 402，这是最容易踩的坑。</p>
+                <pre class="wzx_code"><button class="wzx_copy" type="button" data-wzx-copy="wzx_cmd">复制</button><code id="wzx_cmd">curl -X POST "https://text.pollinations.ai/openai" ^
+  -H "Content-Type: application/json" ^
+  -d "{\"model\":\"openai-fast\",\"messages\":[{\"role\":\"user\",\"content\":\"你好\"}]}"</code></pre>
+            </div>
+        </article>
+
+        <article class="wzx_step">
+            <div class="wzx_step-num">04</div>
+            <div class="wzx_step-body">
+                <h3>用浏览器 fetch 调用</h3>
+                <p>接口响应头包含 <span class="wzx_inline">Access-Control-Allow-Origin: *</span>，所以前端页面可以直接调用，不需要写后端代理。</p>
+                <pre class="wzx_code"><button class="wzx_copy" type="button" data-wzx-copy="wzx_fetch">复制</button><code id="wzx_fetch">const res = await fetch("https://text.pollinations.ai/openai", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    model: "openai-fast",
+    messages: [{ role: "user", content: "用一句话介绍你自己" }]
+  })
+});
+
+const data = await res.json();
+console.log(data.choices[0].message.content); // 回复正文
+console.log(data.usage.total_tokens);          // 真实 token 用量</code></pre>
+            </div>
+        </article>
+
+        <article class="wzx_step">
+            <div class="wzx_step-num">05</div>
+            <div class="wzx_step-body">
+                <h3>放进自己的网页</h3>
+                <p>把下面这段存成 <span class="wzx_inline">demo.html</span>，双击打开，输入问题后点击按钮即可看到真实回复。记得加上超时控制。</p>
+                <pre class="wzx_code"><button class="wzx_copy" type="button" data-wzx-copy="wzx_mini">复制</button><code id="wzx_mini">&lt;!DOCTYPE html&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;input id="q" value="你好"&gt;
+&lt;button id="go"&gt;发送&lt;/button&gt;
+&lt;pre id="out"&gt;&lt;/pre&gt;
+&lt;script&gt;
+  document.getElementById("go").onclick = async () =&gt; {
+    const ctrl = new AbortController();
+    setTimeout(() =&gt; ctrl.abort(), 60000);
+    const res = await fetch("https://text.pollinations.ai/openai", {
+      method: "POST",
+      signal: ctrl.signal,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "openai-fast",
+        messages: [{ role: "user", content: document.getElementById("q").value }]
+      })
+    });
+    const data = await res.json();
+    document.getElementById("out").textContent =
+      data.choices[0].message.content;
+  };
+&lt;/script&gt;</code></pre>
+            </div>
+        </article>
+    </section>
+
+    <section class="wzx_section" aria-labelledby="wzx_jsonTitle">
+        <div class="wzx_section-head">
+            <h2 id="wzx_jsonTitle">返回结构怎么读</h2>
+            <p>只关心三个字段就够用</p>
+        </div>
+        <div class="wzx_table-wrap">
+            <table class="wzx_table">
+                <thead>
+                    <tr><th scope="col">字段</th><th scope="col">含义</th><th scope="col">用法</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>choices[0].message.content</code></td><td>模型回复正文</td><td>直接渲染到页面上</td></tr>
+                    <tr><td><code>usage.total_tokens</code></td><td>本次消耗的 token 总数</td><td>做成本或用量统计</td></tr>
+                    <tr><td><code>model</code></td><td>实际执行的模型名</td><td>排查模型是否被替换</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="wzx_section" aria-labelledby="wzx_pitfallTitle">
+        <div class="wzx_section-head">
+            <h2 id="wzx_pitfallTitle">四个常见坑</h2>
+            <p>按出现频率排序</p>
+        </div>
+        <div class="wzx_pitfalls">
+            <div class="wzx_pitfall">
+                <h3>1. 用 GET 返回 402</h3>
+                <p>把提示词拼在路径里的 GET 写法已被限流。<b>改成 POST /openai</b>，把内容放进 JSON 的 messages 里。</p>
+            </div>
+            <div class="wzx_pitfall">
+                <h3>2. 忘记 Content-Type</h3>
+                <p>POST 必须带 <b>Content-Type: application/json</b>，否则服务端解析不到 JSON，会返回 400。</p>
+            </div>
+            <div class="wzx_pitfall">
+                <h3>3. 请求长时间不返回</h3>
+                <p>用 <b>AbortController</b> 设 60 秒超时，避免按钮一直转圈；失败时给用户明确提示。</p>
+            </div>
+            <div class="wzx_pitfall">
+                <h3>4. 模型名写错</h3>
+                <p>只使用模型列表里返回的名字，例如 <b>openai-fast</b>。不要凭记忆写 gpt-4 之类的名字。</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="wzx_section" aria-labelledby="wzx_checkTitle">
+        <div class="wzx_section-head">
+            <h2 id="wzx_checkTitle">做完后的验证清单</h2>
+            <p>四项都通过才算跑通</p>
+        </div>
+        <ul class="wzx_check">
+            <li>请求返回 HTTP 200，而不是 402 / 400。</li>
+            <li>页面能显示一段通顺的中文回复。</li>
+            <li>控制台能打出 <span class="wzx_inline">usage.total_tokens</span> 的数字。</li>
+            <li>断网或超时时有错误提示，页面不白屏。</li>
+        </ul>
+
+        <div class="wzx_cta">
+            <p>想直接看跑通后的效果？打开实测台，点一次「发送并计时」即可。</p>
+            <a class="wzx_btn" href="llm-api-lab.html">打开实测台 →</a>
+            <a class="wzx_btn wzx_btn--ghost" href="assets/llm-demo/llm-api-playground-tutorial.mp4">观看实操录屏（32 秒）</a>
+        </div>
+    </section>
+
+    <footer class="wzx_foot">
+        24002120207 王振旭 · 高级网页设计课堂实践 · 接口为第三方匿名服务，额度与可用性可能变化，以官方为准。
+    </footer>
+</div>
+
+<script>
+  // 功能：把代码块的文本复制到剪贴板，并短暂提示复制结果
+  function wzx_copyCode(wzx_button) {
+    const wzx_target = document.getElementById(wzx_button.getAttribute("data-wzx-copy"));
+    if (!wzx_target) { return; }
+    const wzx_text = wzx_target.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(wzx_text).then(function () {
+        wzx_button.textContent = "已复制";
+        setTimeout(function () { wzx_button.textContent = "复制"; }, 1500);
+      });
+    } else {
+      wzx_button.textContent = "请手动复制";
+    }
+  }
+
+  // 功能：为所有复制按钮绑定点击事件
+  function wzx_bindCopy() {
+    document.querySelectorAll("[data-wzx-copy]").forEach(function (wzx_button) {
+      wzx_button.addEventListener("click", function () { wzx_copyCode(wzx_button); });
+    });
+  }
+
+  wzx_bindCopy();
+</script>
+</body>
+</html>

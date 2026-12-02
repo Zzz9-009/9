@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<!--
+  作者：王振旭
+  建立时间：2026-12-02
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：通用大模型 API 测试台（多提供方与多模型切换）
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="通用大模型 API 测试页：切换 Pollinations、Gemini、Groq、OpenRouter 或自定义 OpenAI 兼容接口">
+    <title>通用大模型 API 测试台</title>
+    <style>
+        :root {
+            --wzx_ink: #172033;
+            --wzx_muted: #687386;
+            --wzx_paper: #f7f8fb;
+            --wzx_white: #ffffff;
+            --wzx_blue: #3458d3;
+            --wzx_blue-dark: #20398f;
+            --wzx_teal: #0f8f86;
+            --wzx_yellow: #f5c451;
+            --wzx_line: #e5e8ef;
+            --wzx_green: #1f9d6b;
+            --wzx_red: #d64545;
+            --wzx_code: #101827;
+            --wzx_mono: "Consolas", "Courier New", monospace;
+            --wzx_shadow: 0 18px 45px rgba(31, 48, 87, 0.09);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-width: 320px;
+            margin: 0;
+            color: var(--wzx_ink);
+            background: var(--wzx_paper);
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            line-height: 1.65;
+        }
+
+        .wzx_page { width: min(1080px, calc(100% - 40px)); margin: 0 auto; padding: 34px 0 64px; }
+
+        .wzx_topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .wzx_brand { color: var(--wzx_ink); font-weight: 800; letter-spacing: 0.06em; text-decoration: none; }
+        .wzx_brand span { color: var(--wzx_teal); }
+        .wzx_nav { display: flex; flex-wrap: wrap; gap: 16px; }
+        .wzx_nav a { color: var(--wzx_muted); font-size: 13px; text-decoration: none; }
+        .wzx_nav a:hover, .wzx_nav a:focus-visible { color: var(--wzx_teal); }
+
+        .wzx_head { padding: 52px 0 24px; }
+        .wzx_kicker { margin: 0 0 14px; color: var(--wzx_teal); font-size: 12px; font-weight: 800; letter-spacing: 0.18em; }
+        .wzx_title { margin: 0; font-size: clamp(32px, 5.4vw, 52px); line-height: 1.1; letter-spacing: -0.04em; }
+        .wzx_lead { max-width: 660px; margin: 16px 0 0; color: var(--wzx_muted); font-size: 15px; }
+
+        .wzx_layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; margin-top: 22px; }
+
+        .wzx_panel { padding: 20px; border: 1px solid var(--wzx_line); border-radius: 16px; background: var(--wzx_white); box-shadow: var(--wzx_shadow); }
+        .wzx_panel h2 { margin: 0 0 14px; font-size: 17px; letter-spacing: -0.02em; }
+
+        .wzx_field { display: block; margin: 12px 0 6px; color: var(--wzx_muted); font-size: 12px; font-weight: 700; }
+        .wzx_field:first-of-type { margin-top: 0; }
+
+        .wzx_input, .wzx_select, .wzx_textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--wzx_line);
+            border-radius: 9px;
+            color: var(--wzx_ink);
+            background: #fbfcfe;
+            font: inherit;
+            font-size: 13px;
+        }
+        .wzx_input:focus, .wzx_select:focus, .wzx_textarea:focus {
+            border-color: var(--wzx_teal);
+            outline: 2px solid rgba(15, 143, 134, 0.14);
+        }
+
+        .wzx_key-row { display: flex; gap: 8px; }
+        .wzx_key-row .wzx_input { flex: 1 1 auto; }
+        .wzx_mini { flex: 0 0 auto; padding: 0 12px; border: 1px solid var(--wzx_line); border-radius: 9px; color: var(--wzx_muted); background: var(--wzx_white); font: inherit; font-size: 12px; cursor: pointer; }
+        .wzx_mini:hover, .wzx_mini:focus-visible { color: var(--wzx_teal); border-color: rgba(15, 143, 134, 0.4); }
+
+        .wzx_hint { margin: 8px 0 0; color: var(--wzx_muted); font-size: 11.5px; }
+        .wzx_hint code { font-family: var(--wzx_mono); font-size: 11px; }
+
+        .wzx_endpoint { margin: 14px 0 0; padding: 10px 12px; border-radius: 9px; background: #eef4f3; color: #26524e; font-family: var(--wzx_mono); font-size: 11px; word-break: break-all; }
+
+        .wzx_hidden { display: none !important; }
+
+        .wzx_textarea { min-height: 100px; margin-top: 0; resize: vertical; line-height: 1.6; }
+
+        .wzx_chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+        .wzx_chip { padding: 5px 12px; border: 1px solid var(--wzx_line); border-radius: 999px; color: var(--wzx_muted); background: var(--wzx_white); font: inherit; font-size: 12px; cursor: pointer; }
+        .wzx_chip:hover, .wzx_chip:focus-visible { color: var(--wzx_teal); border-color: rgba(15, 143, 134, 0.4); }
+
+        .wzx_controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .wzx_btn { min-height: 42px; padding: 0 20px; border: 1px solid transparent; border-radius: 10px; color: var(--wzx_white); background: var(--wzx_teal); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background-color 160ms ease; }
+        .wzx_btn:hover { background: #0b726b; }
+        .wzx_btn:focus-visible { outline: 2px solid var(--wzx_teal); outline-offset: 2px; }
+        .wzx_btn:disabled { opacity: 0.6; cursor: progress; }
+
+        .wzx_status { margin-left: auto; padding: 4px 10px; border-radius: 999px; color: var(--wzx_muted); background: #eef1f8; font-size: 12px; font-weight: 700; }
+        .wzx_status[data-state="loading"] { color: #9a6b00; background: #fff6dd; }
+        .wzx_status[data-state="ok"] { color: var(--wzx_green); background: #e7f6ef; }
+        .wzx_status[data-state="error"] { color: var(--wzx_red); background: #fdecec; }
+
+        .wzx_response { min-height: 150px; max-height: 360px; margin: 14px 0 0; padding: 16px; overflow: auto; border: 1px solid var(--wzx_line); border-radius: 11px; background: #fbfcfe; color: #26324a; font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+        .wzx_response:empty::before { color: #a8b0c0; content: "模型回复会显示在这里。"; }
+
+        .wzx_metrics { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 12px 0 0; padding: 0; list-style: none; color: var(--wzx_muted); font-size: 12px; }
+        .wzx_metrics strong { color: var(--wzx_ink); font-family: var(--wzx_mono); font-size: 14px; }
+
+        .wzx_raw { margin: 14px 0 0; border-top: 1px dashed var(--wzx_line); padding-top: 10px; }
+        .wzx_raw summary { color: var(--wzx_muted); font-size: 12px; cursor: pointer; }
+        .wzx_raw pre { max-height: 260px; margin: 10px 0 0; padding: 14px; overflow: auto; border-radius: 10px; background: var(--wzx_code); color: #dbe4f5; font-family: var(--wzx_mono); font-size: 11.5px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+
+        .wzx_log { width: 100%; margin: 14px 0 0; border-collapse: collapse; font-size: 12px; }
+        .wzx_log caption { padding: 0 0 8px; color: var(--wzx_muted); text-align: left; }
+        .wzx_log th, .wzx_log td { padding: 8px 9px; border-bottom: 1px solid var(--wzx_line); text-align: left; }
+        .wzx_log th { color: var(--wzx_muted); font-weight: 700; white-space: nowrap; }
+        .wzx_log td { font-family: var(--wzx_mono); }
+        .wzx_log td:first-child, .wzx_log td:nth-child(2) { font-family: inherit; }
+        .wzx_log .wzx_ok { color: var(--wzx_green); }
+        .wzx_log .wzx_fail { color: var(--wzx_red); }
+
+        .wzx_cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding: 18px 20px; border: 1px solid var(--wzx_line); border-radius: 14px; background: var(--wzx_white); }
+        .wzx_cta p { margin: 0; color: var(--wzx_muted); font-size: 13px; }
+        .wzx_cta a { color: var(--wzx_white); text-decoration: none; }
+
+        .wzx_foot { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--wzx_line); color: var(--wzx_muted); font-size: 12px; }
+        .wzx_foot a { color: var(--wzx_teal); }
+
+        @media (max-width: 860px) {
+            .wzx_layout { grid-template-columns: 1fr; }
+            .wzx_status { width: 100%; margin-left: 0; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="wzx_page">
+    <nav class="wzx_topbar" aria-label="页面导航">
+        <a class="wzx_brand" href="index.html">LLM <span>PLAYGROUND</span></a>
+        <div class="wzx_nav">
+            <a href="llm-api-lab.html">实测台</a>
+            <a href="llm-api-tutorial.html">零注册攻略</a>
+            <a href="index.html">课堂目录</a>
+        </div>
+    </nav>
+
+    <header class="wzx_head">
+        <p class="wzx_kicker">LLM PLAYGROUND / 2026</p>
+        <h1 class="wzx_title">通用大模型 API 测试台</h1>
+        <p class="wzx_lead">一个页面切换不同提供方与模型：免 Key 的 Pollinations、带 Key 的 Gemini / Groq / OpenRouter，以及任意自定义 OpenAI 兼容地址。请求、延迟、token 与原始 JSON 全部可见。</p>
+    </header>
+
+    <div class="wzx_layout">
+        <section class="wzx_panel" aria-labelledby="wzx_configTitle">
+            <h2 id="wzx_configTitle">接口配置</h2>
+
+            <label class="wzx_field" for="wzx_provider">提供方</label>
+            <select class="wzx_select" id="wzx_provider">
+                <option value="pollinations">Pollinations（免 Key）</option>
+                <option value="gemini">Google Gemini</option>
+                <option value="groq">Groq</option>
+                <option value="openrouter">OpenRouter</option>
+                <option value="custom">自定义 OpenAI 兼容</option>
+            </select>
+
+            <label class="wzx_field" for="wzx_modelInput">模型</label>
+            <input class="wzx_input" id="wzx_modelInput" list="wzx_modelList" autocomplete="off" spellcheck="false">
+            <datalist id="wzx_modelList"></datalist>
+            <p class="wzx_hint">可直接输入模型名，下拉里是各提供方的常用建议。</p>
+
+            <div id="wzx_baseWrap" class="wzx_hidden">
+                <label class="wzx_field" for="wzx_baseUrl">Base URL</label>
+                <input class="wzx_input" id="wzx_baseUrl" placeholder="https://your-host/v1/chat/completions" autocomplete="off" spellcheck="false">
+            </div>
+
+            <div id="wzx_keyWrap">
+                <label class="wzx_field" for="wzx_apiKey">API Key</label>
+                <div class="wzx_key-row">
+                    <input class="wzx_input" id="wzx_apiKey" type="password" placeholder="粘贴 Key，仅保存在当前标签页" autocomplete="off" spellcheck="false">
+                    <button class="wzx_mini" type="button" id="wzx_toggleKey">显示</button>
+                    <button class="wzx_mini" type="button" id="wzx_clearKey">清除</button>
+                </div>
+                <p class="wzx_hint" id="wzx_keyHint">Key 只写入 sessionStorage，关闭标签页即失效，不会上传到本页以外的服务器。</p>
+            </div>
+
+            <p class="wzx_endpoint" id="wzx_endpoint">POST https://text.pollinations.ai/openai</p>
+        </section>
+
+        <section class="wzx_panel" aria-labelledby="wzx_reqTitle">
+            <h2 id="wzx_reqTitle">发起请求</h2>
+
+            <label class="wzx_field" for="wzx_promptInput">提示词</label>
+            <textarea class="wzx_textarea" id="wzx_promptInput">用三句话解释什么是大模型 API，并给出一个生活化类比。</textarea>
+
+            <div class="wzx_chips" role="group" aria-label="示例提示词">
+                <button class="wzx_chip" type="button" data-wzx-fill="把一个 JSON 数组按 price 字段从低到高排序，写出 JavaScript 代码。">写段代码</button>
+                <button class="wzx_chip" type="button" data-wzx-fill="为光影展写一条 30 字以内的朋友圈文案，语气克制。">写条文案</button>
+                <button class="wzx_chip" type="button" data-wzx-fill="比较 Gemini、Groq、OpenRouter 三个免费 API 的适用场景。">做次对比</button>
+            </div>
+
+            <div class="wzx_controls">
+                <button class="wzx_btn" type="button" id="wzx_sendBtn">发送请求</button>
+                <span class="wzx_status" id="wzx_status" data-state="idle" role="status" aria-live="polite">等待发送</span>
+            </div>
+
+            <pre class="wzx_response" id="wzx_response" aria-live="polite"></pre>
+
+            <ul class="wzx_metrics">
+                <li>延迟 <strong id="wzx_latency">—</strong> ms</li>
+                <li>token <strong id="wzx_tokens">—</strong></li>
+                <li>状态码 <strong id="wzx_httpStatus">—</strong></li>
+                <li>模型 <strong id="wzx_usedModel">—</strong></li>
+            </ul>
+
+            <details class="wzx_raw">
+                <summary>查看原始 JSON</summary>
+                <pre id="wzx_rawJson"></pre>
+            </details>
+
+            <table class="wzx_log">
+                <caption>本次会话请求记录（最新 5 条）</caption>
+                <thead>
+                    <tr><th scope="col">时间</th><th scope="col">提供方</th><th scope="col">模型</th><th scope="col">延迟</th><th scope="col">结果</th></tr>
+                </thead>
+                <tbody id="wzx_historyBody">
+                    <tr><td colspan="5" style="color:#a8b0c0">还没有记录，先发一次请求。</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <div class="wzx_cta">
+        <p>第一次用？跟着 32 秒实操录屏走一遍：选提供方、选模型、输入问题、发送、看结果。</p>
+        <a class="wzx_btn" href="assets/llm-demo/llm-api-playground-tutorial.mp4">观看实操录屏 →</a>
+    </div>
+
+    <footer class="wzx_foot">
+        24002120207 王振旭 · 高级网页设计课堂实践 · Key 仅存于当前标签页；免费额度以各家官方为准。
+    </footer>
+</div>
+
+<script>
+  // 功能：集中定义各提供方的地址、鉴权方式与常用模型建议
+  const wzx_providers = {
+    pollinations: {
+      label: "Pollinations",
+      endpoint: "https://text.pollinations.ai/openai",
+      needsKey: false,
+      type: "openai",
+      models: ["openai-fast", "openai"]
+    },
+    gemini: {
+      label: "Gemini",
+      endpoint: "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+      needsKey: true,
+      type: "gemini",
+      models: ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro"]
+    },
+    groq: {
+      label: "Groq",
+      endpoint: "https://api.groq.com/openai/v1/chat/completions",
+      needsKey: true,
+      type: "openai",
+      models: ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+    },
+    openrouter: {
+      label: "OpenRouter",
+      endpoint: "https://openrouter.ai/api/v1/chat/completions",
+      needsKey: true,
+      type: "openai",
+      models: ["deepseek/deepseek-chat-v3-0324:free", "meta-llama/llama-3.3-70b-instruct:free", "google/gemma-3-27b-it:free"]
+    },
+    custom: {
+      label: "自定义",
+      endpoint: "",
+      needsKey: true,
+      type: "openai",
+      models: []
+    }
+  };
+
+  // 功能：读取当前选中的提供方配置
+  function wzx_currentProvider() {
+    return wzx_providers[document.getElementById("wzx_provider").value];
+  }
+
+  // 功能：读取当前提供方的 Key 存储名
+  function wzx_keyName() {
+    return "wzx_api_key_" + document.getElementById("wzx_provider").value;
+  }
+
+  // 功能：把当前提供方的建议模型写入 datalist
+  function wzx_renderModels() {
+    const wzx_provider = wzx_currentProvider();
+    const wzx_list = document.getElementById("wzx_modelList");
+    wzx_list.textContent = "";
+    wzx_provider.models.forEach(function (wzx_model) {
+      const wzx_option = document.createElement("option");
+      wzx_option.value = wzx_model;
+      wzx_list.appendChild(wzx_option);
+    });
+    document.getElementById("wzx_modelInput").value = wzx_provider.models.length ? wzx_provider.models[0] : "";
+  }
+
+  // 功能：按提供方切换 Key、Base URL 的显示状态，并恢复已保存的 Key
+  function wzx_syncProviderUi() {
+    const wzx_providerId = document.getElementById("wzx_provider").value;
+    const wzx_provider = wzx_currentProvider();
+    document.getElementById("wzx_keyWrap").classList.toggle("wzx_hidden", !wzx_provider.needsKey);
+    document.getElementById("wzx_baseWrap").classList.toggle("wzx_hidden", wzx_providerId !== "custom");
+
+    const wzx_savedKey = sessionStorage.getItem(wzx_keyName()) || "";
+    document.getElementById("wzx_apiKey").value = wzx_savedKey;
+
+    const wzx_base = sessionStorage.getItem("wzx_custom_base") || "";
+    document.getElementById("wzx_baseUrl").value = wzx_base;
+
+    wzx_renderModels();
+    wzx_renderEndpoint();
+  }
+
+  // 功能：展示当前实际会请求的地址
+  function wzx_renderEndpoint() {
+    const wzx_providerId = document.getElementById("wzx_provider").value;
+    const wzx_provider = wzx_currentProvider();
+    let wzx_url = wzx_provider.endpoint;
+    if (wzx_providerId === "custom") {
+      wzx_url = document.getElementById("wzx_baseUrl").value.trim() || "（请填写 Base URL）";
+    } else if (wzx_provider.type === "gemini") {
+      const wzx_model = document.getElementById("wzx_modelInput").value || "{model}";
+      wzx_url = wzx_provider.endpoint.replace("{model}", wzx_model) + "?key=••••";
+    }
+    document.getElementById("wzx_endpoint").textContent = "POST " + wzx_url;
+  }
+
+  // 功能：更新状态标签的文案与颜色
+  function wzx_setStatus(wzx_state, wzx_text) {
+    const wzx_status = document.getElementById("wzx_status");
+    wzx_status.setAttribute("data-state", wzx_state);
+    wzx_status.textContent = wzx_text;
+  }
+
+  // 功能：从不同提供方的返回中取出正文与 token 数
+  function wzx_extract(wzx_data, wzx_type) {
+    if (wzx_type === "gemini") {
+      let wzx_text = "";
+      if (wzx_data.candidates && wzx_data.candidates[0] && wzx_data.candidates[0].content
+          && wzx_data.candidates[0].content.parts) {
+        wzx_data.candidates[0].content.parts.forEach(function (wzx_part) {
+          if (wzx_part.text) { wzx_text += wzx_part.text; }
+        });
+      }
+      const wzx_usage = wzx_data.usageMetadata;
+      return { text: wzx_text.trim(), tokens: wzx_usage ? wzx_usage.totalTokenCount : null };
+    }
+    const wzx_message = wzx_data.choices && wzx_data.choices[0] && wzx_data.choices[0].message;
+    const wzx_usage = wzx_data.usage;
+    return {
+      text: wzx_message && wzx_message.content ? String(wzx_message.content).trim() : "",
+      tokens: wzx_usage ? wzx_usage.total_tokens : null
+    };
+  }
+
+  // 功能：读取接口错误信息，兼容 OpenAI 与 Gemini 两种格式
+  function wzx_errorMessage(wzx_data) {
+    if (!wzx_data) { return ""; }
+    if (wzx_data.error && wzx_data.error.message) { return wzx_data.error.message; }
+    if (typeof wzx_data.error === "string") { return wzx_data.error; }
+    return "";
+  }
+
+  // 功能：按提供方构造请求地址、请求头与请求体
+  function wzx_buildRequest(wzx_provider, wzx_model, wzx_prompt, wzx_key, wzx_baseUrl) {
+    if (wzx_provider.type === "gemini") {
+      const wzx_url = wzx_provider.endpoint.replace("{model}", encodeURIComponent(wzx_model))
+        + "?key=" + encodeURIComponent(wzx_key);
+      return {
+        url: wzx_url,
+        options: {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: wzx_prompt }] }] })
+        }
+      };
+    }
+
+    const wzx_url = wzx_baseUrl || wzx_provider.endpoint;
+    const wzx_headers = { "Content-Type": "application/json" };
+    if (wzx_provider.needsKey) {
+      wzx_headers.Authorization = "Bearer " + wzx_key;
+    }
+    return {
+      url: wzx_url,
+      options: {
+        method: "POST",
+        headers: wzx_headers,
+        body: JSON.stringify({
+          model: wzx_model,
+          messages: [{ role: "user", content: wzx_prompt }]
+        })
+      }
+    };
+  }
+
+  // 功能：插入一条请求记录，最多保留 5 条
+  function wzx_addHistory(wzx_record) {
+    const wzx_body = document.getElementById("wzx_historyBody");
+    if (wzx_body.querySelector("td[colspan]")) {
+      wzx_body.textContent = "";
+    }
+    const wzx_row = document.createElement("tr");
+    [wzx_record.time, wzx_record.provider, wzx_record.model, wzx_record.latency + " ms",
+      wzx_record.ok ? "成功" : "失败"].forEach(function (wzx_value, wzx_index) {
+      const wzx_cell = document.createElement("td");
+      wzx_cell.textContent = wzx_value;
+      if (wzx_index === 4) {
+        wzx_cell.className = wzx_record.ok ? "wzx_ok" : "wzx_fail";
+      }
+      wzx_row.appendChild(wzx_cell);
+    });
+    wzx_body.insertBefore(wzx_row, wzx_body.firstChild);
+    while (wzx_body.children.length > 5) {
+      wzx_body.removeChild(wzx_body.lastChild);
+    }
+  }
+
+  // 功能：发送一次请求，处理超时、错误、指标与原始 JSON
+  async function wzx_send() {
+    const wzx_providerId = document.getElementById("wzx_provider").value;
+    const wzx_provider = wzx_currentProvider();
+    const wzx_model = document.getElementById("wzx_modelInput").value.trim();
+    const wzx_prompt = document.getElementById("wzx_promptInput").value.trim();
+    const wzx_key = document.getElementById("wzx_apiKey").value.trim();
+    const wzx_baseUrl = document.getElementById("wzx_baseUrl").value.trim();
+
+    if (!wzx_prompt) {
+      wzx_setStatus("error", "提示词为空");
+      return;
+    }
+    if (!wzx_model) {
+      wzx_setStatus("error", "模型名为空");
+      return;
+    }
+    if (wzx_provider.needsKey && !wzx_key) {
+      wzx_setStatus("error", "缺少 API Key");
+      return;
+    }
+    if (wzx_providerId === "custom" && !wzx_baseUrl) {
+      wzx_setStatus("error", "缺少 Base URL");
+      return;
+    }
+
+    if (wzx_provider.needsKey) {
+      sessionStorage.setItem(wzx_keyName(), wzx_key);
+    }
+    if (wzx_providerId === "custom") {
+      sessionStorage.setItem("wzx_custom_base", wzx_baseUrl);
+    }
+
+    const wzx_request = wzx_buildRequest(wzx_provider, wzx_model, wzx_prompt, wzx_key, wzx_baseUrl);
+    const wzx_controller = new AbortController();
+    const wzx_timer = setTimeout(function () { wzx_controller.abort(); }, 60000);
+    wzx_request.options.signal = wzx_controller.signal;
+
+    const wzx_start = performance.now();
+    document.getElementById("wzx_sendBtn").disabled = true;
+    wzx_setStatus("loading", "请求中…");
+
+    try {
+      const wzx_response = await fetch(wzx_request.url, wzx_request.options);
+      const wzx_latency = Math.round(performance.now() - wzx_start);
+      const wzx_text = await wzx_response.text();
+      let wzx_data = null;
+      try { wzx_data = JSON.parse(wzx_text); } catch (wzx_parseError) { wzx_data = null; }
+
+      document.getElementById("wzx_rawJson").textContent = wzx_data
+        ? JSON.stringify(wzx_data, null, 2)
+        : wzx_text;
+
+      if (!wzx_response.ok) {
+        const wzx_reason = wzx_errorMessage(wzx_data) || wzx_text.slice(0, 200) || ("HTTP " + wzx_response.status);
+        throw new Error("HTTP " + wzx_response.status + " · " + wzx_reason);
+      }
+      if (!wzx_data) {
+        throw new Error("返回不是 JSON，可能是网关错误页");
+      }
+
+      const wzx_result = wzx_extract(wzx_data, wzx_provider.type);
+      if (!wzx_result.text) {
+        throw new Error("返回中没有正文");
+      }
+
+      document.getElementById("wzx_response").textContent = wzx_result.text;
+      document.getElementById("wzx_latency").textContent = wzx_latency;
+      document.getElementById("wzx_tokens").textContent = wzx_result.tokens != null ? wzx_result.tokens : "—";
+      document.getElementById("wzx_httpStatus").textContent = wzx_response.status;
+      document.getElementById("wzx_usedModel").textContent = wzx_model;
+      wzx_addHistory({
+        time: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
+        provider: wzx_provider.label, model: wzx_model, latency: wzx_latency, ok: true
+      });
+      wzx_setStatus("ok", "返回成功");
+    } catch (wzx_error) {
+      const wzx_latency = Math.round(performance.now() - wzx_start);
+      const wzx_message = wzx_error.name === "AbortError" ? "请求超时（60 秒）" : wzx_error.message;
+      document.getElementById("wzx_response").textContent = "请求失败：" + wzx_message
+        + "\n\n可检查：Key 是否正确、模型名是否存在、账户额度是否用尽、该提供方是否允许浏览器跨域。";
+      document.getElementById("wzx_latency").textContent = wzx_latency;
+      document.getElementById("wzx_tokens").textContent = "—";
+      document.getElementById("wzx_httpStatus").textContent = "—";
+      document.getElementById("wzx_usedModel").textContent = wzx_model || "—";
+      wzx_addHistory({
+        time: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
+        provider: wzx_provider.label, model: wzx_model || "—", latency: wzx_latency, ok: false
+      });
+      wzx_setStatus("error", "请求失败");
+    } finally {
+      clearTimeout(wzx_timer);
+      document.getElementById("wzx_sendBtn").disabled = false;
+    }
+  }
+
+  // 功能：把示例提示词填入输入框
+  function wzx_bindChips() {
+    document.querySelectorAll("[data-wzx-fill]").forEach(function (wzx_chip) {
+      wzx_chip.addEventListener("click", function () {
+        const wzx_input = document.getElementById("wzx_promptInput");
+        wzx_input.value = wzx_chip.getAttribute("data-wzx-fill");
+        wzx_input.focus();
+      });
+    });
+  }
+
+  // 功能：绑定所有交互事件并初始化界面
+  function wzx_init() {
+    const wzx_provider = document.getElementById("wzx_provider");
+    wzx_provider.addEventListener("change", wzx_syncProviderUi);
+
+    document.getElementById("wzx_modelInput").addEventListener("input", wzx_renderEndpoint);
+    document.getElementById("wzx_baseUrl").addEventListener("input", wzx_renderEndpoint);
+
+    document.getElementById("wzx_toggleKey").addEventListener("click", function () {
+      const wzx_input = document.getElementById("wzx_apiKey");
+      const wzx_isHidden = wzx_input.type === "password";
+      wzx_input.type = wzx_isHidden ? "text" : "password";
+      document.getElementById("wzx_toggleKey").textContent = wzx_isHidden ? "隐藏" : "显示";
+    });
+
+    document.getElementById("wzx_clearKey").addEventListener("click", function () {
+      document.getElementById("wzx_apiKey").value = "";
+      sessionStorage.removeItem(wzx_keyName());
+      wzx_setStatus("idle", "已清除 Key");
+    });
+
+    document.getElementById("wzx_sendBtn").addEventListener("click", wzx_send);
+    wzx_bindChips();
+    wzx_syncProviderUi();
+  }
+
+  wzx_init();
+</script>
+</body>
+</html>
