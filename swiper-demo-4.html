@@ -245,7 +245,43 @@
             font-size: 12px;
         }
 
+        .wzx_expo { position: relative; margin-top: 34px; overflow: hidden; border: 1px solid var(--wzx_line); border-radius: 18px; background: #07080b; }
+        .wzx_expo-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; padding: 18px 22px; border-bottom: 1px solid var(--wzx_line); }
+        .wzx_expo-head h2 { margin: 0; font-size: 19px; letter-spacing: -0.02em; }
+        .wzx_expo-head p { margin: 0; color: var(--wzx_muted); font-size: 12px; }
+        .wzx_expo-swiper { position: relative; width: 100%; height: clamp(420px, 68vh, 620px); }
+        .wzx_expo-swiper .swiper-slide { position: relative; overflow: hidden; }
+        .wzx_expo-swiper .swiper-slide img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transition: transform 3200ms ease; }
+        .wzx_expo-swiper .swiper-slide-active img { transform: scale(1); }
+        .wzx_expo-mask { position: absolute; inset: 0; background: linear-gradient(to right, rgba(5, 6, 9, 0.9) 0%, rgba(5, 6, 9, 0.45) 46%, rgba(5, 6, 9, 0.12) 100%), linear-gradient(to top, rgba(5, 6, 9, 0.85), rgba(5, 6, 9, 0) 55%); }
+        .wzx_expo-body { position: absolute; bottom: clamp(96px, 15vh, 150px); left: clamp(20px, 5vw, 72px); width: min(500px, calc(100% - 40px)); }
+        .wzx_expo-index { margin: 0 0 12px; color: var(--wzx_accent); font-family: Georgia, "Times New Roman", serif; font-size: 12px; letter-spacing: 0.28em; }
+        .wzx_expo-title { margin: 0; font-size: clamp(26px, 3.6vw, 42px); line-height: 1.08; letter-spacing: -0.03em; }
+        .wzx_expo-sub { margin: 10px 0 0; color: var(--wzx_accent); font-size: 12px; letter-spacing: 0.1em; }
+        .wzx_expo-desc { max-width: 440px; margin: 12px 0 0; color: rgba(242, 244, 248, 0.78); font-size: 13px; }
+        .wzx_expo-facts { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 16px 0 0; padding: 0; list-style: none; }
+        .wzx_expo-facts li { position: relative; padding-left: 14px; color: rgba(242, 244, 248, 0.72); font-size: 12px; }
+        .wzx_expo-facts li::before { position: absolute; top: 0.72em; left: 0; width: 5px; height: 1px; background: var(--wzx_accent); content: ""; }
+        .wzx_expo-tag { display: inline-block; margin-top: 14px; padding: 2px 8px; border: 1px solid var(--wzx_line); border-radius: 3px; color: var(--wzx_muted); font-size: 11px; }
+        .wzx_expo-bar { display: flex; align-items: center; gap: 18px; padding: 16px 22px; border-top: 1px solid var(--wzx_line); background: rgba(5, 6, 9, 0.82); }
+        .wzx_counter { display: flex; align-items: baseline; gap: 6px; font-family: Georgia, "Times New Roman", serif; }
+        .wzx_counter strong { font-size: 20px; font-weight: 400; }
+        .wzx_counter span { color: var(--wzx_muted); font-size: 12px; }
+        .wzx_progress { flex: 1 1 auto; height: 1px; max-width: 300px; background: rgba(242, 244, 248, 0.18); }
+        .wzx_progress-bar { width: 0; height: 100%; background: var(--wzx_accent); transition: width 520ms ease; }
+        .wzx_controls { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+        .wzx_key-hint { margin: 0 8px 0 0; color: var(--wzx_muted); font-size: 11px; }
+        .wzx_key-hint kbd { display: inline-block; min-width: 20px; margin: 0 2px; padding: 1px 5px; border: 1px solid var(--wzx_line); border-radius: 3px; color: var(--wzx_text); font-family: inherit; font-size: 10px; text-align: center; }
+        .wzx_arrow { display: grid; width: 42px; height: 42px; border: 1px solid var(--wzx_line); border-radius: 50%; place-items: center; color: var(--wzx_text); background: rgba(242, 244, 248, 0.04); font-size: 15px; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease; }
+        .wzx_arrow:hover { border-color: var(--wzx_accent); background: rgba(216, 178, 106, 0.14); }
+        .wzx_arrow:focus-visible { outline: 2px solid var(--wzx_accent); outline-offset: 2px; }
+
         @media (max-width: 720px) {
+            .wzx_expo-swiper { height: clamp(360px, 60vh, 460px); }
+            .wzx_expo-body { bottom: clamp(76px, 12vh, 110px); }
+            .wzx_expo-head { padding: 14px 16px; }
+            .wzx_key-hint { display: none; }
+            .wzx_progress { display: none; }
             .wzx_head { align-items: flex-start; flex-direction: column; gap: 8px; }
             .wzx_lead { text-align: left; }
             .wzx_stage { padding: 12px; border-radius: 14px; }
@@ -256,6 +292,8 @@
 
         @media (prefers-reduced-motion: reduce) {
             .wzx_effect { transition: none; }
+            .wzx_expo-swiper .swiper-slide img { transition: none; transform: none; }
+            .wzx_progress-bar { transition: none; }
         }
     </style>
 </head>
@@ -317,11 +355,101 @@
         </p>
     </div>
 
+    <section class="wzx_expo" aria-label="光影展整屏展品轮播">
+        <div class="wzx_expo-head">
+            <h2>光影展 · 六件展品</h2>
+            <p>整屏大图轮播 · 键盘 ← → 可切换</p>
+        </div>
+        <div class="swiper wzx_expo-swiper">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                    <img src="./assets/exhibition/01-light-dome.jpg" alt="光之穹顶：穹顶投射下的光束穿过雾气">
+                    <div class="wzx_expo-mask"></div>
+                    <div class="wzx_expo-body">
+                        <p class="wzx_expo-index">EXHIBIT 01</p>
+                        <h3 class="wzx_expo-title">光之穹顶</h3>
+                        <p class="wzx_expo-sub">穹顶光束 · 沉浸装置</p>
+                        <p class="wzx_expo-desc">十二道天光穿过展厅穹顶，雾气让光束显形。观众站在光下，影子被拉成第二个展品。</p>
+                        <ul class="wzx_expo-facts"><li>影像与雾机联动</li><li>循环周期 4 分钟</li><li>建议观展 6 分钟</li></ul>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <img src="./assets/exhibition/02-shadow-forest.jpg" alt="影之森林：雾气中的发光光柱">
+                    <div class="wzx_expo-mask"></div>
+                    <div class="wzx_expo-body">
+                        <p class="wzx_expo-index">EXHIBIT 02</p>
+                        <h3 class="wzx_expo-title">影之森林</h3>
+                        <p class="wzx_expo-sub">光柱阵列 · 空间装置</p>
+                        <p class="wzx_expo-desc">八十根亚克力光柱从地面升起，雾气在柱间流动。观众穿行时，光柱亮度随脚步缓慢起伏。</p>
+                        <ul class="wzx_expo-facts"><li>光柱 80 根</li><li>地面雾效</li><li>可穿行空间</li></ul>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <img src="./assets/exhibition/03-mirror-corridor.jpg" alt="镜面回廊：无限延伸的对称光带">
+                    <div class="wzx_expo-mask"></div>
+                    <div class="wzx_expo-body">
+                        <p class="wzx_expo-index">EXHIBIT 03</p>
+                        <h3 class="wzx_expo-title">镜面回廊</h3>
+                        <p class="wzx_expo-sub">无限反射 · 镜面空间</p>
+                        <p class="wzx_expo-desc">两侧镜面与顶部灯带构成无限延伸的回廊。观众每走一步，回廊的尽头就被推远一格。</p>
+                        <ul class="wzx_expo-facts"><li>双向镜面</li><li>长度 24 米</li><li>顶部灯带 96 段</li></ul>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <img src="./assets/exhibition/04-stardust-falls.jpg" alt="星尘瀑布：黑暗空间中落下的发光粒子">
+                    <div class="wzx_expo-mask"></div>
+                    <div class="wzx_expo-body">
+                        <p class="wzx_expo-index">EXHIBIT 04</p>
+                        <h3 class="wzx_expo-title">星尘瀑布</h3>
+                        <p class="wzx_expo-sub">粒子光瀑 · 动态影像</p>
+                        <p class="wzx_expo-desc">十万颗粒子在竖直空间里下落、碰撞、消散。每一次循环的星尘轨迹都不会重复。</p>
+                        <ul class="wzx_expo-facts"><li>粒子 100000 颗</li><li>实时演算</li><li>无重复循环</li></ul>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <img src="./assets/exhibition/05-neon-ripples.jpg" alt="霓虹涟漪：水面上扩散的发光同心圆">
+                    <div class="wzx_expo-mask"></div>
+                    <div class="wzx_expo-body">
+                        <p class="wzx_expo-index">EXHIBIT 05</p>
+                        <h3 class="wzx_expo-title">霓虹涟漪</h3>
+                        <p class="wzx_expo-sub">水面投影 · 互动装置</p>
+                        <p class="wzx_expo-desc">浅水面上漂浮着发光同心圆，观众的呼吸被传感器读取，涟漪随呼吸频率扩散。</p>
+                        <ul class="wzx_expo-facts"><li>水深 3 厘米</li><li>呼吸感应</li><li>双色光源</li></ul>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <img src="./assets/exhibition/06-adora-magic-city.jpg" alt="爱达·魔都号邮轮在落日海面上航行">
+                    <div class="wzx_expo-mask"></div>
+                    <div class="wzx_expo-body">
+                        <p class="wzx_expo-index">EXHIBIT 06</p>
+                        <h3 class="wzx_expo-title">爱达·魔都号</h3>
+                        <p class="wzx_expo-sub">首艘国产大型邮轮 · 2024 年 1 月首航</p>
+                        <p class="wzx_expo-desc">以落日海面为幕，把一艘船变成一件关于远行的光影作品。船体灯带与海面反光构成整件展品的全部光源。</p>
+                        <ul class="wzx_expo-facts"><li>首艘国产大型邮轮</li><li>2024 年 1 月首航</li><li>横版 16:9 影像</li></ul>
+                        <span class="wzx_expo-tag">展品图片：AI 生成</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="wzx_expo-bar">
+            <div class="wzx_counter">
+                <strong id="wzx_expoCurrentIndex">01</strong>
+                <span id="wzx_expoTotalIndex">/ 06</span>
+            </div>
+            <div class="wzx_progress"><div class="wzx_progress-bar" id="wzx_expoProgressBar"></div></div>
+            <div class="wzx_controls">
+                <p class="wzx_key-hint">按 <kbd>←</kbd><kbd>→</kbd> 切换</p>
+                <button class="wzx_arrow" type="button" id="wzx_expoPrev" aria-label="上一件展品">←</button>
+                <button class="wzx_arrow" type="button" id="wzx_expoNext" aria-label="下一件展品">→</button>
+            </div>
+        </div>
+    </section>
+
     <div class="wzx_note">
         <section class="wzx_card">
             <h3>任务一 · 提示词验证</h3>
             <p>本页实例使用最终配置：<strong>loop、autoplay 3.2 秒且 disableOnInteraction 为 false、分页器 clickable、effect 可切换</strong>。</p>
-            <p>四项要求均可在本页直接验证，完整提示词迭代记录见 <a href="./swiper-prompt-lab.html" style="color:#d8b26a">提示词记录页</a>。</p>
+            <p>四项要求均可在本页直接验证；光影展整屏轮播也已并入本页，作为同一入口的展示补充。</p>
         </section>
         <section class="wzx_card">
             <h3>任务二 · creative 参数含义</h3>
@@ -417,6 +545,48 @@
   }
 
   wzx_init();
+
+  // 功能：保存整屏展品轮播实例，与上方效果实例分离
+  let wzx_expoSwiper = null;
+
+  // 功能：把展品序号格式化为两位数字
+  function wzx_expoFormatIndex(wzx_value) {
+    return String(wzx_value).padStart(2, "0");
+  }
+
+  // 功能：同步整屏展区的当前序号、总数与进度条宽度
+  function wzx_syncExpoIndicator() {
+    const wzx_total = wzx_expoSwiper.slides.filter(function (wzx_slide) {
+      return !wzx_slide.classList.contains("swiper-slide-duplicate");
+    }).length;
+    const wzx_current = (wzx_expoSwiper.realIndex % wzx_total) + 1;
+    document.getElementById("wzx_expoCurrentIndex").textContent = wzx_expoFormatIndex(wzx_current);
+    document.getElementById("wzx_expoTotalIndex").textContent = "/ " + wzx_expoFormatIndex(wzx_total);
+    document.getElementById("wzx_expoProgressBar").style.width = (wzx_current / wzx_total * 100) + "%";
+  }
+
+  // 功能：初始化整屏展品轮播，并绑定左右箭头与键盘方向键
+  function wzx_initExpo() {
+    wzx_expoSwiper = new Swiper(".wzx_expo-swiper", {
+      effect: "fade",
+      fadeEffect: { crossFade: true },
+      speed: 700,
+      loop: true,
+      keyboard: { enabled: true, onlyInViewport: false }
+    });
+
+    document.getElementById("wzx_expoPrev").addEventListener("click", function () {
+      wzx_expoSwiper.slidePrev();
+    });
+    document.getElementById("wzx_expoNext").addEventListener("click", function () {
+      wzx_expoSwiper.slideNext();
+    });
+
+    wzx_expoSwiper.on("slideChange", wzx_syncExpoIndicator);
+    wzx_syncExpoIndicator();
+  }
+
+  wzx_initExpo();
 </script>
 </body>
 </html>
