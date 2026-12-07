@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<!--
+  作者：王振旭
+  建立时间：2026-12-07
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：登录 / 注册页，支持表单校验、密码加盐哈希、登录态保持与退出登录
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="羊了个羊：星球登录注册页，本地账号演示，密码加盐哈希，登录态保存在浏览器">
+    <title>登录 / 注册 · 羊了个羊：星球</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --wzx_ink: #263844;
+            --wzx_muted: #75878b;
+            --wzx_green: #4b956f;
+            --wzx_deep: #327452;
+            --wzx_mint: #e8f5e9;
+            --wzx_cream: #fff9e9;
+            --wzx_line: #e2ebe0;
+            --wzx_danger: #c0503f;
+            --wzx_shadow: 0 24px 60px rgba(50, 116, 82, 0.16);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            padding: 28px 18px 40px;
+            overflow-x: hidden;
+            color: var(--wzx_ink);
+            background:
+                radial-gradient(circle at 12% 8%, rgba(255, 240, 196, 0.9), transparent 32%),
+                radial-gradient(circle at 88% 92%, rgba(190, 231, 205, 0.85), transparent 38%),
+                linear-gradient(160deg, #f7fbf3 0%, #eef6ea 48%, #e3f1e2 100%);
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            line-height: 1.65;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; cursor: pointer; }
+
+        .wzx_auth-page {
+            width: min(100%, 460px);
+            margin: 0 auto;
+        }
+
+        .wzx_auth-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        .wzx_auth-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+        }
+
+        .wzx_auth-brand span:first-child {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            flex: none;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--wzx_mint);
+            box-shadow: inset 0 -2px 0 rgba(75, 149, 111, 0.18);
+            font-size: 19px;
+        }
+
+        .wzx_auth-back {
+            color: var(--wzx_muted);
+            font-size: 12.5px;
+        }
+
+        .wzx_auth-back:hover, .wzx_auth-back:focus-visible { color: var(--wzx_deep); }
+
+        .wzx_auth-card {
+            padding: 26px 24px 24px;
+            border: 1px solid rgba(75, 149, 111, 0.14);
+            border-radius: 26px;
+            background: rgba(255, 255, 255, 0.94);
+            box-shadow: var(--wzx_shadow);
+            backdrop-filter: blur(6px);
+        }
+
+        .wzx_auth-kicker {
+            margin: 0 0 6px;
+            color: var(--wzx_green);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+        }
+
+        .wzx_auth-card h1 {
+            margin: 0;
+            font-size: 27px;
+            line-height: 1.25;
+            letter-spacing: -0.02em;
+        }
+
+        .wzx_auth-lead {
+            margin: 8px 0 0;
+            color: var(--wzx_muted);
+            font-size: 13px;
+        }
+
+        .wzx_auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            margin: 22px 0 18px;
+            padding: 4px;
+            border-radius: 999px;
+            background: #f1f6ef;
+        }
+
+        .wzx_auth-tab {
+            min-height: 40px;
+            border: 0;
+            border-radius: 999px;
+            color: var(--wzx_muted);
+            background: transparent;
+            font-size: 14px;
+            font-weight: 700;
+            transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+        }
+
+        .wzx_auth-tab.is-active {
+            color: #fff;
+            background: linear-gradient(135deg, var(--wzx_green), var(--wzx_deep));
+            box-shadow: 0 8px 18px rgba(50, 116, 82, 0.24);
+        }
+
+        .wzx_auth-tab:focus-visible { outline: 2px solid var(--wzx_deep); outline-offset: 2px; }
+
+        .wzx_auth-form { display: grid; gap: 6px; min-width: 0; }
+
+        .wzx_field-label {
+            margin-top: 8px;
+            color: #4a5c60;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .wzx_field {
+            width: 100%;
+            min-width: 0;
+            min-height: 46px;
+            padding: 0 14px;
+            border: 1px solid var(--wzx_line);
+            border-radius: 12px;
+            color: var(--wzx_ink);
+            background: #fbfdf9;
+            font: inherit;
+            font-size: 14px;
+            transition: border-color 160ms ease, box-shadow 160ms ease;
+        }
+
+        .wzx_field::placeholder { color: #a9b6b2; }
+        .wzx_field:focus { border-color: var(--wzx_green); outline: none; box-shadow: 0 0 0 3px rgba(75, 149, 111, 0.14); }
+        .wzx_field[aria-invalid="true"] { border-color: var(--wzx_danger); background: #fff8f6; }
+
+        .wzx_field-error {
+            min-height: 16px;
+            margin: 0;
+            color: var(--wzx_danger);
+            font-size: 11.5px;
+        }
+
+        .wzx_check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 4px 0 2px;
+            color: var(--wzx_muted);
+            font-size: 12.5px;
+        }
+
+        .wzx_check input { width: 16px; height: 16px; accent-color: var(--wzx_green); }
+        .wzx_check a { color: var(--wzx_deep); text-decoration: underline; }
+
+        .wzx_auth-submit {
+            display: inline-grid;
+            min-height: 48px;
+            margin-top: 8px;
+            place-items: center;
+            border: 0;
+            border-radius: 14px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--wzx_green), var(--wzx_deep));
+            box-shadow: 0 12px 24px rgba(50, 116, 82, 0.24);
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            transition: transform 160ms ease, box-shadow 160ms ease;
+        }
+
+        .wzx_auth-submit:hover, .wzx_auth-submit:focus-visible { transform: translateY(-1px); box-shadow: 0 16px 28px rgba(50, 116, 82, 0.28); outline: none; }
+        .wzx_auth-submit:disabled { opacity: 0.6; cursor: progress; }
+
+        .wzx_auth-ghost {
+            min-height: 46px;
+            padding: 0 18px;
+            border: 1px solid var(--wzx_line);
+            border-radius: 13px;
+            color: var(--wzx_deep);
+            background: #fff;
+            font-weight: 700;
+        }
+
+        .wzx_demo {
+            margin: 4px 0 0;
+            padding: 9px 12px;
+            border-radius: 10px;
+            color: #6b7a72;
+            background: var(--wzx_cream);
+            font-size: 12px;
+        }
+
+        .wzx_auth-note {
+            margin: 16px 0 0;
+            color: #8a9a95;
+            font-size: 11.5px;
+            line-height: 1.6;
+        }
+
+        .wzx_auth-foot {
+            margin-top: 18px;
+            color: #8a9a95;
+            font-size: 11.5px;
+            text-align: center;
+        }
+
+        .wzx_signed { padding: 4px 0 2px; }
+
+        .wzx_signed-label { margin: 18px 0 2px; color: var(--wzx_muted); font-size: 12px; }
+
+        .wzx_signed-name {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .wzx_signed-meta { margin: 4px 0 16px; color: var(--wzx_muted); font-size: 12.5px; }
+
+        .wzx_signed-actions { display: grid; gap: 10px; }
+
+        .wzx_link-btn { text-decoration: none; }
+
+        .wzx_toast {
+            position: fixed;
+            left: 50%;
+            bottom: 30px;
+            z-index: 10;
+            max-width: min(88vw, 360px);
+            padding: 11px 18px;
+            border-radius: 999px;
+            color: #fff;
+            background: rgba(38, 56, 68, 0.94);
+            box-shadow: 0 12px 28px rgba(20, 40, 30, 0.24);
+            font-size: 13px;
+            transform: translate(-50%, 16px);
+            opacity: 0;
+            transition: opacity 200ms ease, transform 200ms ease;
+            pointer-events: none;
+        }
+
+        .wzx_toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+        .wzx_toast.is-error { background: rgba(164, 58, 44, 0.95); }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 420px) {
+            body { padding: 18px 12px 30px; }
+            .wzx_auth-card { padding: 22px 18px 20px; border-radius: 22px; }
+            .wzx_auth-card h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+<main class="wzx_auth-page">
+    <header class="wzx_auth-topbar">
+        <a class="wzx_auth-brand" href="index.html">
+            <span aria-hidden="true">🐑</span>
+            <span>羊了个羊：星球</span>
+        </a>
+        <a class="wzx_auth-back" href="index.html">返回课堂首页 →</a>
+    </header>
+
+    <section class="wzx_auth-card" aria-labelledby="wzx_authTitle">
+        <p class="wzx_auth-kicker">ACCOUNT / 2026</p>
+        <h1 id="wzx_authTitle">登录星球</h1>
+        <p class="wzx_auth-lead">登录后会同步牧羊人昵称，关闭浏览器再回来，进度和身份都还在。</p>
+
+        <div class="wzx_auth-tabs" role="tablist" aria-label="登录或注册">
+            <button class="wzx_auth-tab is-active" id="wzx_tabLogin" type="button" role="tab"
+                    aria-selected="true" aria-controls="wzx_loginForm" data-wzx-auth-tab="login">登录</button>
+            <button class="wzx_auth-tab" id="wzx_tabRegister" type="button" role="tab"
+                    aria-selected="false" aria-controls="wzx_registerForm" data-wzx-auth-tab="register">注册</button>
+        </div>
+
+        <div class="wzx_signed hidden" id="wzx_signedPanel" aria-live="polite">
+            <p class="wzx_signed-label">当前已登录</p>
+            <p class="wzx_signed-name" id="wzx_signedName">—</p>
+            <p class="wzx_signed-meta" id="wzx_signedMeta"></p>
+            <div class="wzx_signed-actions">
+                <a class="wzx_auth-submit wzx_link-btn" href="index.html">进入课堂首页</a>
+                <button class="wzx_auth-ghost" id="wzx_logoutBtn" type="button">退出登录</button>
+            </div>
+        </div>
+
+        <form class="wzx_auth-form" id="wzx_loginForm" novalidate>
+            <label class="wzx_field-label" for="wzx_loginAccount">手机号或昵称</label>
+            <input class="wzx_field" id="wzx_loginAccount" name="account" type="text" autocomplete="username"
+                   placeholder="例如 13800138000" aria-describedby="wzx_loginAccountError">
+            <p class="wzx_field-error" id="wzx_loginAccountError" role="alert"></p>
+
+            <label class="wzx_field-label" for="wzx_loginPassword">密码</label>
+            <input class="wzx_field" id="wzx_loginPassword" name="password" type="password"
+                   autocomplete="current-password" placeholder="至少 6 位" aria-describedby="wzx_loginPasswordError">
+            <p class="wzx_field-error" id="wzx_loginPasswordError" role="alert"></p>
+
+            <label class="wzx_check">
+                <input type="checkbox" id="wzx_remember">
+                <span>记住我（30 天内免登录）</span>
+            </label>
+
+            <button class="wzx_auth-submit" type="submit" id="wzx_loginBtn">登录</button>
+            <p class="wzx_demo">演示账号：<strong>13800138000</strong>　密码：<strong>123456</strong></p>
+        </form>
+
+        <form class="wzx_auth-form hidden" id="wzx_registerForm" novalidate>
+            <label class="wzx_field-label" for="wzx_regName">牧羊人昵称</label>
+            <input class="wzx_field" id="wzx_regName" name="nickname" type="text" autocomplete="nickname"
+                   placeholder="2—12 个字符" aria-describedby="wzx_regNameError">
+            <p class="wzx_field-error" id="wzx_regNameError" role="alert"></p>
+
+            <label class="wzx_field-label" for="wzx_regPhone">手机号</label>
+            <input class="wzx_field" id="wzx_regPhone" name="phone" type="tel" autocomplete="tel"
+                   placeholder="11 位手机号" aria-describedby="wzx_regPhoneError">
+            <p class="wzx_field-error" id="wzx_regPhoneError" role="alert"></p>
+
+            <label class="wzx_field-label" for="wzx_regPassword">设置密码</label>
+            <input class="wzx_field" id="wzx_regPassword" name="password" type="password"
+                   autocomplete="new-password" placeholder="至少 6 位，建议字母加数字" aria-describedby="wzx_regPasswordError">
+            <p class="wzx_field-error" id="wzx_regPasswordError" role="alert"></p>
+
+            <label class="wzx_field-label" for="wzx_regConfirm">确认密码</label>
+            <input class="wzx_field" id="wzx_regConfirm" name="confirm" type="password"
+                   autocomplete="new-password" placeholder="再输入一次密码" aria-describedby="wzx_regConfirmError">
+            <p class="wzx_field-error" id="wzx_regConfirmError" role="alert"></p>
+
+            <label class="wzx_check">
+                <input type="checkbox" id="wzx_agree">
+                <span>我已阅读并同意<a href="index.html">《课堂演示账号说明》</a></span>
+            </label>
+            <p class="wzx_field-error" id="wzx_agreeError" role="alert"></p>
+
+            <button class="wzx_auth-submit" type="submit" id="wzx_registerBtn">注册并登录</button>
+        </form>
+
+        <p class="wzx_auth-note">账号仅保存在本机浏览器 localStorage 中，密码使用 SHA-256 加盐后存储，不会上传服务器，仅用于课程演示。</p>
+    </section>
+
+    <footer class="wzx_auth-foot">王振旭 · 24002120207 · 高级网页设计I</footer>
+</main>
+
+<script src="js/login.js"></script>
+</body>
+</html>

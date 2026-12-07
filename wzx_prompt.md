@@ -448,3 +448,18 @@ https://spontaneous-valkyrie-4e4229.netlify.app/supabase-lesson按步骤完成�
   - 验证：三条接口均 HTTP 200 且各返回 8 行；本地静态服务实测 8 张卡片、封面图 0 张失败、控制台仅一条正常日志。
   - MCP 验证通过：Trae 内 `supabase` MCP 已就绪，`list_tables` 直连列出 `wzx_exhibitions` / `wzx_artworks` / `wzx_visits` 三表（均开启 RLS、各 8 行），`execute_sql` 计数同样返回 8/8/8。
   - 公网部署：代码推送到 `Zzz9-009/9` 的 `master`（提交 `8ba9f70`），GitHub Pages 已在线，页面地址 `https://zzz9-009.github.io/9/supabase-gallery.html`，实测 8 张卡片、状态栏 8/8/8、控制台仅一条正常日志。
+
+---
+
+## 记录 31
+
+- **时间**：2026-12-07
+- **模型**：DeepSeek-V4.1-Flash
+- **提示词原文**：
+
+```
+那帮我做一个登录加入到原文件 并发布
+```
+
+- **处理结果**：新增 `login.html` 与 `js/login.js`，实现登录 / 注册双 Tab、昵称与手机号校验、密码 SHA-256 加盐哈希、1 天 / 30 天登录态保持、退出登录与昵称同步到 `planetProfile-name`；内置演示账号 `13800138000 / 123456`。首页新增「11 · 账户与登录」入口并把目录数量改为 21。浏览器实测登录后跳转首页、再次打开显示已登录面板、控制台无报错；三级项目报告同步替换登录截图与说明后重新导出 docx / pdf。
+
