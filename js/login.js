@@ -223,16 +223,16 @@ function wzx_renderSession() {
   document.getElementById("wzx_authTitle").textContent = "欢迎回来";
 }
 
-// 功能：登录成功后跳转，支持 redirect 参数但只允许本目录 html 文件
+// 功能：登录成功后进入星球应用，支持 redirect 参数但只允许本目录 html 文件
 function wzx_redirectAfterLogin() {
-  let wzx_target = "index.html";
+  let wzx_target = "planet-home.html";
   try {
     const wzx_redirect = new URLSearchParams(window.location.search).get("redirect");
     if (wzx_redirect && /^[A-Za-z0-9_-]+\.html$/.test(wzx_redirect)) {
       wzx_target = wzx_redirect;
     }
   } catch (wzx_error) {
-    wzx_target = "index.html";
+    wzx_target = "planet-home.html";
   }
   setTimeout(function () {
     window.location.href = wzx_target;

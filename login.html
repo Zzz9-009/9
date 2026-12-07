@@ -9,7 +9,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="羊了个羊：星球登录注册页，本地账号演示，密码加盐哈希，登录态保存在浏览器">
+    <meta name="description" content="羊了个羊：星球登录注册页，登录后直接进入星球应用，本地账号演示">
     <title>登录 / 注册 · 羊了个羊：星球</title>
     <style>
         :root {
@@ -293,11 +293,11 @@
 <body>
 <main class="wzx_auth-page">
     <header class="wzx_auth-topbar">
-        <a class="wzx_auth-brand" href="index.html">
+        <a class="wzx_auth-brand" href="planet-home.html">
             <span aria-hidden="true">🐑</span>
             <span>羊了个羊：星球</span>
         </a>
-        <a class="wzx_auth-back" href="index.html">返回课堂首页 →</a>
+        <a class="wzx_auth-back" href="planet-home.html">返回星球首页 →</a>
     </header>
 
     <section class="wzx_auth-card" aria-labelledby="wzx_authTitle">
@@ -317,7 +317,7 @@
             <p class="wzx_signed-name" id="wzx_signedName">—</p>
             <p class="wzx_signed-meta" id="wzx_signedMeta"></p>
             <div class="wzx_signed-actions">
-                <a class="wzx_auth-submit wzx_link-btn" href="index.html">进入课堂首页</a>
+                <a class="wzx_auth-submit wzx_link-btn" href="planet-home.html">进入星球首页</a>
                 <button class="wzx_auth-ghost" id="wzx_logoutBtn" type="button">退出登录</button>
             </div>
         </div>
@@ -365,7 +365,7 @@
 
             <label class="wzx_check">
                 <input type="checkbox" id="wzx_agree">
-                <span>我已阅读并同意<a href="index.html">《课堂演示账号说明》</a></span>
+                <span>我已阅读并同意<a href="planet-settings.html">《课堂演示账号说明》</a></span>
             </label>
             <p class="wzx_field-error" id="wzx_agreeError" role="alert"></p>
 
@@ -375,7 +375,7 @@
         <p class="wzx_auth-note">账号仅保存在本机浏览器 localStorage 中，密码使用 SHA-256 加盐后存储，不会上传服务器，仅用于课程演示。</p>
     </section>
 
-    <footer class="wzx_auth-foot">王振旭 · 24002120207 · 高级网页设计I</footer>
+    <footer class="wzx_auth-foot">王振旭 · 24002120207 · 羊了个羊：星球</footer>
 </main>
 
 <script src="js/login.js"></script>
