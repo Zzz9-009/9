@@ -6,6 +6,7 @@
     <title>个人设置 · 羊了个羊：星球</title>
     <link rel="stylesheet" href="planet.css">
     <script src="planet.js" defer></script>
+    <script src="js/account.js" defer></script>
 </head>
 <body>
 <h1>24002120207 王振旭</h1>
@@ -13,6 +14,17 @@
     <header class="topbar"><a class="back-link" href="planet-me.html">‹ 我的</a><strong>个人设置</strong><a class="top-action" href="planet-home.html">完成</a></header>
     <p class="eyebrow">YOUR PLANET, YOUR WAY</p>
     <h1>调整你的星球</h1>
+    <section class="section card" aria-labelledby="wzx_accountTitle">
+        <h2 id="wzx_accountTitle">账号</h2>
+        <div id="wzx_guestPanel">
+            <p class="subcopy">登录后可同步牧羊人昵称与闯关进度，退出后本机进度仍会保留。</p>
+            <a class="button small" href="login.html?redirect=planet-settings.html">登录 / 注册</a>
+        </div>
+        <div class="hidden" id="wzx_signedPanel">
+            <div class="menu-link"><span>🐑</span><strong id="wzx_signedName">—</strong><span class="arrow" id="wzx_signedPhone"></span></div>
+            <button class="button small light" type="button" id="wzx_settingsLogout" data-toast="已退出登录">退出登录</button>
+        </div>
+    </section>
     <section class="section card">
         <h2>游戏偏好</h2>
         <div class="menu-link"><span>🎵</span><strong>背景音乐</strong><button class="switch" type="button" data-setting="planetMusic" role="switch" aria-label="背景音乐"></button></div>
