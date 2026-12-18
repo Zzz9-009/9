@@ -6,44 +6,108 @@
     <title>星球管理后台 · 羊了个羊</title>
     <link rel="stylesheet" href="planet.css">
     <script src="planet.js" defer></script>
+    <script src="js/admin.js" defer></script>
 </head>
 <body>
 <h1>24002120207 王振旭</h1>
 <main class="app">
     <header class="topbar"><a class="back-link" href="planet-me.html">‹ 玩家端</a><strong>🛠 星球运营台</strong><a class="top-action" href="planet-home.html">预览</a></header>
-    <p class="eyebrow">ADMIN CONSOLE · DEMO</p>
+    <p class="eyebrow">ADMIN CONSOLE</p>
     <h1>运营总览</h1>
-    <p class="subcopy">这里是课堂展示用的前端后台，不连接真实服务器。</p>
+    <p class="subcopy">所有改动保存在本机浏览器 localStorage 中，保存后立即生效，刷新不丢失。</p>
     <section class="section admin-grid" aria-label="运营数据">
-        <div class="admin-stat"><strong>1,286</strong><span>今日活跃玩家</span></div>
-        <div class="admin-stat"><strong>8,420</strong><span>今日闯关次数</span></div>
-        <div class="admin-stat"><strong>92.6%</strong><span>关卡完成率</span></div>
-        <div class="admin-stat"><strong>3</strong><span>开放星球</span></div>
+        <div class="admin-stat"><strong id="wzx_statPlanets">0</strong><span>开放星球</span></div>
+        <div class="admin-stat"><strong id="wzx_statLevels">0</strong><span>关卡总数</span></div>
+        <div class="admin-stat"><strong id="wzx_statNotices">0</strong><span>公告条数</span></div>
+        <div class="admin-stat"><strong id="wzx_statPlayers">0</strong><span>本机注册玩家</span></div>
     </section>
+
     <section class="section card">
-        <div class="section-title"><h2>关卡管理</h2><span class="pill">3 个星球</span></div>
-        <div class="list-row"><span class="planet-icon">🌱</span><span class="row-main"><strong>青草星球</strong><p>20 个关卡 · 当前开放</p></span><span class="status-live">●</span></div>
-        <div class="list-row"><span class="planet-icon">🌊</span><span class="row-main"><strong>泡泡海星</strong><p>12 个关卡 · 内容准备中</p></span><span class="status-draft">●</span></div>
-        <div class="list-row"><span class="planet-icon">☁️</span><span class="row-main"><strong>云朵牧场</strong><p>10 个关卡 · 内容准备中</p></span><span class="status-draft">●</span></div>
-    </section>
-    <section class="section card">
-        <h2>发布星球公告</h2>
-        <form data-admin-form>
-            <label class="form-field">公告标题<input type="text" placeholder="例如：新星球即将开放" required></label>
-            <label class="form-field">公告内容<textarea rows="3" placeholder="写下想告诉玩家的消息…" required></textarea></label>
-            <button class="button small" type="submit">保存公告</button>
+        <div class="section-title"><h2>关卡管理</h2><span class="pill" id="wzx_levelCount">0 个星球</span></div>
+        <div id="wzx_levelList" aria-live="polite"></div>
+        <form id="wzx_levelForm">
+            <input type="hidden" id="wzx_levelId">
+            <label class="form-field">星球名称
+                <input id="wzx_levelName" type="text" maxlength="12" placeholder="例如：甜甜星环" required>
+            </label>
+            <div class="wzx-admin-row2">
+                <label class="form-field">图标
+                    <input id="wzx_levelIcon" type="text" maxlength="2" value="🌱">
+                </label>
+                <label class="form-field">关卡数
+                    <input id="wzx_levelTotal" type="number" min="1" max="99" value="10" required>
+                </label>
+            </div>
+            <label class="form-field">状态
+                <select id="wzx_levelStatus">
+                    <option value="live">开放中</option>
+                    <option value="draft">准备中</option>
+                </select>
+            </label>
+            <div class="wzx-admin-actions">
+                <button class="button small" type="submit">保存关卡</button>
+                <button class="button small light" type="button" id="wzx_levelReset">取消编辑</button>
+            </div>
         </form>
     </section>
+
     <section class="section card">
-        <h2>快捷管理</h2>
-        <div class="quick-grid">
-            <button class="quick-link" type="button" data-toast="玩家列表（演示）"><span>👥</span><small>玩家管理</small></button>
-            <button class="quick-link" type="button" data-toast="数据报表（演示）"><span>📊</span><small>数据报表</small></button>
-            <button class="quick-link" type="button" data-toast="奖励配置（演示）"><span>🎁</span><small>奖励配置</small></button>
-            <button class="quick-link" type="button" data-toast="系统设置（演示）"><span>⚙️</span><small>系统设置</small></button>
+        <div class="section-title"><h2>星球公告</h2><span class="pill" id="wzx_noticeCount">0 条公告</span></div>
+        <div id="wzx_noticeList" aria-live="polite"></div>
+        <form id="wzx_noticeForm">
+            <input type="hidden" id="wzx_noticeId">
+            <label class="form-field">公告标题
+                <input id="wzx_noticeTitle" type="text" maxlength="30" placeholder="例如：新星球即将开放" required>
+            </label>
+            <label class="form-field">公告内容
+                <textarea id="wzx_noticeContent" rows="3" maxlength="200" placeholder="写下想告诉玩家的消息…" required></textarea>
+            </label>
+            <label class="wzx-admin-check">
+                <input id="wzx_noticeTop" type="checkbox">
+                <span>置顶这条公告（首页优先展示）</span>
+            </label>
+            <div class="wzx-admin-actions">
+                <button class="button small" type="submit">保存公告</button>
+                <button class="button small light" type="button" id="wzx_noticeReset">取消编辑</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="section card">
+        <div class="section-title"><h2>奖励配置</h2><span class="pill">结算即时生效</span></div>
+        <form id="wzx_rewardForm">
+            <div class="wzx-admin-row2">
+                <label class="form-field">通关金币
+                    <input id="wzx_passCoin" type="number" min="0" max="999" value="20" required>
+                </label>
+                <label class="form-field">通关星星
+                    <input id="wzx_passStar" type="number" min="0" max="999" value="3" required>
+                </label>
+            </div>
+            <label class="form-field">签到金币
+                <input id="wzx_signCoin" type="number" min="0" max="999" value="10" required>
+            </label>
+            <div class="wzx-admin-actions">
+                <button class="button small" type="submit">保存奖励</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="section card">
+        <div class="section-title"><h2>玩家数据</h2><span class="pill">本机账号</span></div>
+        <div id="wzx_playerList" aria-live="polite"></div>
+        <p class="wzx-admin-hint">本机演示版只有一份金币与进度，发放金币与重置进度会直接改动当前浏览器里的游戏数据。</p>
+    </section>
+
+    <section class="section card">
+        <div class="section-title"><h2>数据管理</h2><span class="pill">JSON</span></div>
+        <div class="wzx-admin-actions">
+            <button class="button small light" type="button" id="wzx_export">导出数据</button>
+            <button class="button small orange" type="button" id="wzx_clear">清空并恢复默认</button>
         </div>
     </section>
-    <p class="page-end">管理端功能为本地交互演示 · 无真实数据</p>
+
+    <p class="page-end">数据保存在 localStorage · 刷新与重新打开页面后仍然保留</p>
 </main>
 </body>
 </html>

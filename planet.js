@@ -209,12 +209,22 @@
     if (result) {
         const lastLevel = Math.max(1, Math.min(MAX_LEVEL, Number.parseInt(localStorage.getItem("planetLastLevel") || String(unlockedLevel - 1), 10) || 1));
         const isWin = localStorage.getItem("planetLastResult") === "win";
+        // 奖励读运营后台的配置，后台改完保存后结算页立即生效
+        const adminRewards = (() => {
+            try {
+                return JSON.parse(localStorage.getItem("wzx_admin_rewards") || "{}") || {};
+            } catch (error) {
+                return {};
+            }
+        })();
+        const passStar = Number.isFinite(Number(adminRewards.passStar)) ? Number(adminRewards.passStar) : 3;
+        const passCoin = Number.isFinite(Number(adminRewards.passCoin)) ? Number(adminRewards.passCoin) : 20;
         result.querySelector("[data-result-level]").textContent = `青草星球 · 第 ${lastLevel} 关`;
         result.querySelector("[data-result-heading]").innerHTML = isWin ? "太棒啦！<br>小羊出发成功" : "再试一次！<br>小羊还在等你";
         result.querySelector("[data-result-icon]").textContent = isWin ? "🎉" : "🐑";
-        result.querySelector("[data-result-stars]").textContent = isWin ? "⭐ 3" : "⭐ 0";
-        result.querySelector("[data-result-energy]").textContent = isWin ? "+20" : "+0";
-        result.querySelector("[data-result-reward]").textContent = isWin ? "+20" : "+0";
+        result.querySelector("[data-result-stars]").textContent = isWin ? `⭐ ${passStar}` : "⭐ 0";
+        result.querySelector("[data-result-energy]").textContent = isWin ? `+${passCoin}` : "+0";
+        result.querySelector("[data-result-reward]").textContent = isWin ? `+${passCoin}` : "+0";
         const nextButton = result.querySelector("[data-next-level]");
         if (isWin && lastLevel < MAX_LEVEL) {
             nextButton.href = levelLink(lastLevel + 1);
@@ -389,11 +399,25 @@
         });
     }
 
-    document.querySelectorAll("[data-admin-form]").forEach((form) => {
-        form.addEventListener("submit", (event) => {
-            event.preventDefault();
-            toast("公告已保存（演示）");
-            form.reset();
+    // 功能：首页公告条读取运营后台发布的公告，置顶优先、时间倒序取第一条
+    const noticeBar = document.querySelector("[data-notice]");
+    if (noticeBar) {
+        let notices = [];
+        try {
+            const saved = JSON.parse(localStorage.getItem("wzx_admin_notices") || "[]");
+            notices = Array.isArray(saved) ? saved : [];
+        } catch (error) {
+            notices = [];
+        }
+        notices.sort((a, b) => {
+            if (Boolean(a.top) !== Boolean(b.top)) return a.top ? -1 : 1;
+            return Number(b.createdAt || 0) - Number(a.createdAt || 0);
         });
-    });
+        const latest = notices[0];
+        if (latest) {
+            noticeBar.querySelector("[data-notice-title]").textContent = latest.top ? `📌 ${latest.title}` : `📣 ${latest.title}`;
+            noticeBar.querySelector("[data-notice-text]").textContent = latest.content;
+            noticeBar.hidden = false;
+        }
+    }
 })();

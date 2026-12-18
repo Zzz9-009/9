@@ -176,22 +176,81 @@ h3 { margin-bottom: 5px; font-size: 15px; }
 .quick-link span { display: block; margin-bottom: 5px; font-size: 23px; }
 .quick-link small { color: var(--muted); font-size: 10px; }
 
-.tabbar {
+/* ============================================================
+   底部导航（iconfont 字体图标）
+   作者：王振旭  学号：24002120207
+   说明：全局样式，5 个内页共用；类名统一使用 wzx_ 前缀，
+        不使用 id 选择器；图标来自本地 font/iconfont.css
+   ============================================================ */
+.wzx_tabbar {
     position: fixed;
     z-index: 5;
     bottom: 0;
     left: 50%;
     display: grid;
     width: min(100%, 430px);
-    grid-template-columns: repeat(4, 1fr);
-    padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
     border-top: 1px solid var(--line);
-    background: rgba(255,255,255,.97);
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 0 -8px 22px rgba(51, 84, 62, .07);
 }
-.tabbar a { color: #899795; text-align: center; font-size: 10px; }
-.tabbar a span { display: block; margin-bottom: 2px; font-size: 19px; }
-.tabbar a[aria-current="page"] { color: var(--deep-green); font-weight: 800; }
+
+.wzx_tabbar-item {
+    display: flex;
+    min-height: 46px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 14px;
+    color: #899795;
+    font-size: 10px;
+    line-height: 1;
+    transition: color .18s ease, background-color .18s ease;
+}
+
+.wzx_tabbar-icon {
+    font-size: 21px;
+    line-height: 1;
+}
+
+.wzx_tabbar-text {
+    letter-spacing: .04em;
+}
+
+.wzx_tabbar-item:hover {
+    color: var(--green);
+    background: #f4f8ee;
+}
+
+.wzx_tabbar-item:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: -2px;
+}
+
+.wzx_tabbar-item[aria-current="page"] {
+    color: var(--deep-green);
+    background: var(--mint);
+    font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wzx_tabbar-item { transition: none; }
+}
+
+/* 学号 / 姓名标识（全局，替代浏览器默认 h1 大字） */
+body > h1 {
+    width: min(100%, 430px);
+    margin: 0 auto;
+    padding: 8px 20px 0;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
 
 .tile-grid { position: relative; width: min(100%, 272px); margin: 18px auto 0; }
 .tile {
@@ -544,3 +603,23 @@ h3 { margin-bottom: 5px; font-size: 15px; }
     .side-game strong { max-width: 61px; font-size: 9px; }
     .home-join-button { right: 8%; left: 8%; }
 }
+
+/* ===== 运营后台：可编辑列表、表单与首页公告条 ===== */
+.wzx-admin-item { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px dashed var(--line); }
+.wzx-admin-item:last-child { border-bottom: 0; }
+.wzx-admin-item .wzx-admin-main { flex: 1; min-width: 0; }
+.wzx-admin-item .wzx-admin-main strong { display: block; font-size: 13px; }
+.wzx-admin-item .wzx-admin-main p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.wzx-admin-item .wzx-admin-extra { color: #a7b3aa; font-size: 10px; }
+.wzx-admin-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.wzx-admin-item .wzx-admin-actions { flex-direction: column; margin-top: 0; }
+.wzx-admin-item .wzx-admin-actions .button { min-height: 30px; padding: 0 10px; font-size: 11px; }
+.wzx-admin-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wzx-admin-check { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; color: var(--muted); font-size: 12px; }
+.wzx-admin-check input { width: 18px; height: 18px; accent-color: var(--green); }
+.wzx-admin-hint { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.wzx-admin-empty { padding: 12px 0; color: var(--muted); text-align: center; font-size: 12px; }
+.wzx-notice { margin: 10px 0 0; padding: 10px 14px; border: 1px solid #f0dfb6; border-radius: 14px; background: #fff7e3; }
+.wzx-notice strong { display: block; color: #7a5b23; font-size: 12px; }
+.wzx-notice p { margin: 4px 0 0; color: #8a6a2e; font-size: 11px; line-height: 1.5; }
+
