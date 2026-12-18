@@ -27,6 +27,42 @@
         node.timer = window.setTimeout(() => node.classList.add("hidden"), 1800);
     };
 
+    // 功能：判断页面是否由 8307 后端同源托管，决定运营后台接口地址
+    const WZX_API_BASE = location.port === "8307" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
+        ? "/api"
+        : "http://localhost:8307/api";
+
+    // 功能：读取运营后台接口数据，失败时由调用方回退到本机缓存
+    const wzx_fetchAdmin = async (wzx_path) => {
+        const wzx_response = await fetch(WZX_API_BASE + "/" + wzx_path, { cache: "no-store" });
+        const wzx_payload = await wzx_response.json();
+        if (!wzx_payload || wzx_payload.code !== 0) {
+            throw new Error((wzx_payload && wzx_payload.msg) || "接口返回异常");
+        }
+        return wzx_payload.data;
+    };
+
+    // 功能：读取本机缓存的后台数据，后端未启动时兜底显示
+    const wzx_readAdminCache = (wzx_key, wzx_fallback) => {
+        try {
+            const wzx_raw = localStorage.getItem(wzx_key);
+            if (!wzx_raw) return wzx_fallback;
+            const wzx_value = JSON.parse(wzx_raw);
+            return wzx_value === null || wzx_value === undefined ? wzx_fallback : wzx_value;
+        } catch (wzx_error) {
+            return wzx_fallback;
+        }
+    };
+
+    // 功能：把接口拿到的后台数据写进本机缓存，作为下次离线兜底
+    const wzx_writeAdminCache = (wzx_key, wzx_value) => {
+        try {
+            localStorage.setItem(wzx_key, JSON.stringify(wzx_value));
+        } catch (wzx_error) {
+            // 存储空间不足时忽略，不影响页面展示
+        }
+    };
+
     document.querySelectorAll("[data-toast]").forEach((control) => {
         control.addEventListener("click", () => toast(control.dataset.toast));
     });
@@ -209,22 +245,29 @@
     if (result) {
         const lastLevel = Math.max(1, Math.min(MAX_LEVEL, Number.parseInt(localStorage.getItem("planetLastLevel") || String(unlockedLevel - 1), 10) || 1));
         const isWin = localStorage.getItem("planetLastResult") === "win";
-        // 奖励读运营后台的配置，后台改完保存后结算页立即生效
-        const adminRewards = (() => {
-            try {
-                return JSON.parse(localStorage.getItem("wzx_admin_rewards") || "{}") || {};
-            } catch (error) {
-                return {};
-            }
-        })();
-        const passStar = Number.isFinite(Number(adminRewards.passStar)) ? Number(adminRewards.passStar) : 3;
-        const passCoin = Number.isFinite(Number(adminRewards.passCoin)) ? Number(adminRewards.passCoin) : 20;
+        // 功能：按运营后台的奖励配置渲染结算数字，后台改完保存后结算页立即生效
+        const wzx_applyResultRewards = (wzx_rewards) => {
+            const wzx_rewardData = wzx_rewards && typeof wzx_rewards === "object" ? wzx_rewards : {};
+            const passStar = Number.isFinite(Number(wzx_rewardData.passStar)) ? Number(wzx_rewardData.passStar) : 3;
+            const passCoin = Number.isFinite(Number(wzx_rewardData.passCoin)) ? Number(wzx_rewardData.passCoin) : 20;
+            result.querySelector("[data-result-stars]").textContent = isWin ? `⭐ ${passStar}` : "⭐ 0";
+            result.querySelector("[data-result-energy]").textContent = isWin ? `+${passCoin}` : "+0";
+            result.querySelector("[data-result-reward]").textContent = isWin ? `+${passCoin}` : "+0";
+        };
         result.querySelector("[data-result-level]").textContent = `青草星球 · 第 ${lastLevel} 关`;
         result.querySelector("[data-result-heading]").innerHTML = isWin ? "太棒啦！<br>小羊出发成功" : "再试一次！<br>小羊还在等你";
         result.querySelector("[data-result-icon]").textContent = isWin ? "🎉" : "🐑";
-        result.querySelector("[data-result-stars]").textContent = isWin ? `⭐ ${passStar}` : "⭐ 0";
-        result.querySelector("[data-result-energy]").textContent = isWin ? `+${passCoin}` : "+0";
-        result.querySelector("[data-result-reward]").textContent = isWin ? `+${passCoin}` : "+0";
+        // 先用本机缓存渲染，接口返回后再用数据库里的配置覆盖
+        wzx_applyResultRewards(wzx_readAdminCache("wzx_admin_rewards", {}));
+        wzx_fetchAdmin("admin/rewards")
+            .then((wzx_data) => {
+                if (!wzx_data) return;
+                wzx_writeAdminCache("wzx_admin_rewards", wzx_data);
+                wzx_applyResultRewards(wzx_data);
+            })
+            .catch(() => {
+                // 后端未启动时保留本机缓存里的奖励数字
+            });
         const nextButton = result.querySelector("[data-next-level]");
         if (isWin && lastLevel < MAX_LEVEL) {
             nextButton.href = levelLink(lastLevel + 1);
@@ -402,22 +445,28 @@
     // 功能：首页公告条读取运营后台发布的公告，置顶优先、时间倒序取第一条
     const noticeBar = document.querySelector("[data-notice]");
     if (noticeBar) {
-        let notices = [];
-        try {
-            const saved = JSON.parse(localStorage.getItem("wzx_admin_notices") || "[]");
-            notices = Array.isArray(saved) ? saved : [];
-        } catch (error) {
-            notices = [];
-        }
-        notices.sort((a, b) => {
-            if (Boolean(a.top) !== Boolean(b.top)) return a.top ? -1 : 1;
-            return Number(b.createdAt || 0) - Number(a.createdAt || 0);
-        });
-        const latest = notices[0];
-        if (latest) {
+        const wzx_renderNotice = (wzx_notices) => {
+            const wzx_list = Array.isArray(wzx_notices) ? wzx_notices.slice() : [];
+            wzx_list.sort((wzx_a, wzx_b) => {
+                if (Boolean(wzx_a.top) !== Boolean(wzx_b.top)) return wzx_a.top ? -1 : 1;
+                return Number(wzx_b.createdAt || 0) - Number(wzx_a.createdAt || 0);
+            });
+            const latest = wzx_list[0];
+            if (!latest) return;
             noticeBar.querySelector("[data-notice-title]").textContent = latest.top ? `📌 ${latest.title}` : `📣 ${latest.title}`;
             noticeBar.querySelector("[data-notice-text]").textContent = latest.content;
             noticeBar.hidden = false;
-        }
+        };
+        // 先用本机缓存渲染，接口返回后再换成数据库里的公告
+        wzx_renderNotice(wzx_readAdminCache("wzx_admin_notices", []));
+        wzx_fetchAdmin("admin/notices")
+            .then((wzx_data) => {
+                if (!Array.isArray(wzx_data)) return;
+                wzx_writeAdminCache("wzx_admin_notices", wzx_data);
+                wzx_renderNotice(wzx_data);
+            })
+            .catch(() => {
+                // 后端未启动时保留本机缓存里的公告
+            });
     }
 })();

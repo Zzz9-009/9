@@ -1,0 +1,4 @@
+# 本地数据库凭据与依赖，禁止提交
+.env
+node_modules/
+*.log

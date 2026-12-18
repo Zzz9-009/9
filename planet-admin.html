@@ -14,7 +14,7 @@
     <header class="topbar"><a class="back-link" href="planet-me.html">‹ 玩家端</a><strong>🛠 星球运营台</strong><a class="top-action" href="planet-home.html">预览</a></header>
     <p class="eyebrow">ADMIN CONSOLE</p>
     <h1>运营总览</h1>
-    <p class="subcopy">所有改动保存在本机浏览器 localStorage 中，保存后立即生效，刷新不丢失。</p>
+    <p class="subcopy">所有改动通过 8307 接口写入 MySQL（库 wzx_planet），保存后立即生效，刷新不丢失；每次增删改都会留下操作记录。</p>
     <section class="section admin-grid" aria-label="运营数据">
         <div class="admin-stat"><strong id="wzx_statPlanets">0</strong><span>开放星球</span></div>
         <div class="admin-stat"><strong id="wzx_statLevels">0</strong><span>关卡总数</span></div>
@@ -100,6 +100,12 @@
     </section>
 
     <section class="section card">
+        <div class="section-title"><h2>操作记录</h2><span class="pill" id="wzx_logCount">0 条记录</span></div>
+        <div id="wzx_logList" aria-live="polite"></div>
+        <p class="wzx-admin-hint">最新 12 条增删改记录来自数据库表 wzx_admin_logs，刷新页面也不会丢。</p>
+    </section>
+
+    <section class="section card">
         <div class="section-title"><h2>数据管理</h2><span class="pill">JSON</span></div>
         <div class="wzx-admin-actions">
             <button class="button small light" type="button" id="wzx_export">导出数据</button>
@@ -107,7 +113,7 @@
         </div>
     </section>
 
-    <p class="page-end">数据保存在 localStorage · 刷新与重新打开页面后仍然保留</p>
+    <p class="page-end">数据存放在 MySQL · 从 http://localhost:8307/planet-admin.html 打开即为同源访问</p>
 </main>
 </body>
 </html>

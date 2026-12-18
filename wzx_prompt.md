@@ -549,3 +549,16 @@ https://spontaneous-valkyrie-4e4229.netlify.app/supabase-lesson按步骤完成�
 `
 
 - **处理结果**：把 planet-admin.html 由静态演示改为 localStorage 驱动的可编辑后台：关卡（增删改、上下线）、公告（发布/编辑/删除/置顶）、奖励配置（通关金币/星星/签到金币，保存后结算页即时生效）、玩家数据（发放金币、重置进度）、数据导出与清空；新增 js/admin.js，并在 planet-home.html 增加最新公告展示。
+---
+
+## 记录 38
+
+- **时间**：2026-12-18 13:40
+- **模型**：DeepSeek-V4.1-Flash
+- **提示词原文**：
+
+`
+运营后台增删改的记录存在MySQL里
+`
+
+- **处理结果**：为羊了个羊项目新建独立后端 planet-backend（Express + mysql2，端口 8307，库 wzx_planet），建表 wzx_admin_levels / wzx_admin_notices / wzx_admin_rewards / wzx_admin_logs；提供 /api/admin/levels、notices、rewards、logs、reset 等增删改查接口，每次增删改都写入 wzx_admin_logs（时间、实体、动作、内容摘要）；js/admin.js 由 localStorage 改为接口调用，后台页新增「操作记录」区展示最近 12 条数据库记录；planet.js 的首页公告与结算奖励改为接口优先、后端未启动时回退本机缓存；后端同时静态托管项目根目录，页面从 http://localhost:8307/planet-admin.html 打开即为同源。数据库凭据放在 planet-backend/.env（已加入 .gitignore，不提交）。
